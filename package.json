@@ -1,0 +1,15 @@
+{
+  "name": "qr-share-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-browser (Chrome, Edge, Dia, Firefox) Manifest V3 extension: QR code for the current page. Zero runtime and zero dev dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test",
+    "package": "node scripts/package.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "vendor:check": "node scripts/derive-vendor-js.mjs --check"
+  }
+}
