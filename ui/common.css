@@ -58,3 +58,16 @@ canvas { image-rendering: pixelated; display: block; }
 }
 
 [hidden] { display: none !important; }
+
+/* Advisory warnings (REQ-URL-06..08): amber, distinct from blocking errors. */
+.risks {
+  margin: 8px 0 0;
+  padding: 8px 12px 8px 28px;
+  border-radius: 6px;
+  background: #fff4e5;
+  color: #6b3d00;
+  border: 1px solid #f0c27a;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.risks li + li { margin-top: 4px; }

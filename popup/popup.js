@@ -10,6 +10,7 @@
 import { getExtensionApi, getActiveTabUrl, openPresentView } from '../src/browser-api.js';
 import { createQrSession } from '../src/qr-session.js';
 import { renderToCanvas } from '../src/qr-render.js';
+import { renderRiskList, UNEXPECTED_ERROR_MESSAGE } from '../ui/risk-list.js';
 
 const POPUP_QR_CSS_PX = 280;
 
@@ -18,7 +19,7 @@ const ui = {
   section: $('qr-section'), canvas: $('qr-canvas'), host: $('qr-host'), url: $('qr-url'),
   error: $('error'), status: $('status'),
   copy: $('btn-copy'), download: $('btn-download'), present: $('btn-present'),
-  actions: $('actions'), hint: $('present-hint'),
+  actions: $('actions'), hint: $('present-hint'), risks: $('risks'),
 };
 
 function setStatus(message) { ui.status.textContent = message; }
@@ -56,6 +57,7 @@ async function main() {
   ui.host.textContent = session.hostname;   // punycode/ASCII: look-alikes stay visible
   ui.url.textContent = session.href;        // exactly what the QR encodes
   ui.canvas.setAttribute('aria-label', `QR code for ${session.hostname}`);
+  renderRiskList(ui.risks, session.risks); // advisory warnings (REQ-URL-06..08)
   ui.section.hidden = false;
 
   ui.copy.disabled = false;
@@ -78,4 +80,5 @@ async function main() {
   ui.copy.focus();
 }
 
-main();
+// Last-resort handler (REQ-ERR-01): generic message, no exception text, no URL.
+main().catch(() => showError(UNEXPECTED_ERROR_MESSAGE));

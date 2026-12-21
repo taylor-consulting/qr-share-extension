@@ -7,12 +7,13 @@
 
 import { createQrSession } from '../src/qr-session.js';
 import { renderToCanvas } from '../src/qr-render.js';
+import { renderRiskList, UNEXPECTED_ERROR_MESSAGE } from '../ui/risk-list.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = {
   canvas: $('qr-canvas'), host: $('qr-host'), url: $('qr-url'), error: $('error'), status: $('status'),
   fullscreen: $('btn-fullscreen'), copy: $('btn-copy'), download: $('btn-download'),
-  toolbar: $('toolbar'),
+  toolbar: $('toolbar'), risks: $('risks'),
 };
 
 function readFragmentUrl() {
@@ -22,6 +23,15 @@ function readFragmentUrl() {
 }
 
 function setStatus(message) { ui.status.textContent = message; }
+
+function showError(message) {
+  ui.canvas.hidden = true;
+  ui.host.textContent = '';
+  ui.url.textContent = '';
+  ui.risks.hidden = true;
+  ui.error.textContent = message;
+  ui.error.hidden = false;
+}
 
 /** Largest crisp square that fits the viewport, leaving room for the address text. */
 function fit(qr) {
@@ -46,8 +56,7 @@ async function toggleFullscreen() {
 function main() {
   const session = createQrSession(readFragmentUrl());
   if (!session.ok) {
-    ui.error.textContent = session.message + ' Open QR Share from the toolbar on the page you want to present.';
-    ui.error.hidden = false;
+    showError(session.message + ' Open QR Share from the toolbar on the page you want to present.');
     return;
   }
 
@@ -56,6 +65,7 @@ function main() {
   ui.canvas.setAttribute('aria-label', `QR code for ${session.hostname}`);
   ui.canvas.hidden = false;
   document.title = `QR — ${session.hostname}`;
+  renderRiskList(ui.risks, session.risks); // presenter-only: toolbar is hidden in full screen
   fit(session.qr);
 
   let pending = 0;
@@ -72,7 +82,16 @@ function main() {
   document.addEventListener('keydown', (e) => {
     if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFullscreen();
   });
+  // The page renders the URL it was opened with, once. If the fragment is
+  // later changed (by the user or another extension), re-run the whole
+  // validate-and-render path instead of leaving a stale QR (REQ-SEC-06).
+  window.addEventListener('hashchange', () => location.reload());
   ui.fullscreen.focus();
 }
 
-main();
+// Last-resort handler (REQ-ERR-01): generic message, no exception text, no URL.
+try {
+  main();
+} catch {
+  showError(UNEXPECTED_ERROR_MESSAGE);
+}

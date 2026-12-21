@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <title>QR Share — Present</title>
   <link rel="stylesheet" href="../ui/common.css">
   <link rel="stylesheet" href="present.css">
@@ -15,6 +16,8 @@
     <button type="button" id="btn-copy" disabled>Copy QR image</button>
     <button type="button" id="btn-download" disabled>Download PNG</button>
     <span id="status" class="status" role="status" aria-live="polite"></span>
+    <!-- Warnings are for the presenter: shown in the toolbar, hidden in full screen. -->
+    <ul id="risks" class="risks" role="alert" hidden></ul>
   </header>
 
   <main class="stage" id="stage">

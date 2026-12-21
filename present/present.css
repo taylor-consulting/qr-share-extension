@@ -43,3 +43,7 @@ body { display: flex; flex-direction: column; }
   max-width: 90vw;
 }
 .error { max-width: 40em; font-size: 18px; }
+
+/* Warnings take a full row in the toolbar; the toolbar (and so they) hide in full screen. */
+.toolbar { flex-wrap: wrap; }
+.toolbar .risks { flex-basis: 100%; margin: 0; }

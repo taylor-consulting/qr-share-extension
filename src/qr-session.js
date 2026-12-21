@@ -4,6 +4,7 @@
 // how they validate or export (single source of truth).
 
 import { evaluateUrl } from './url-policy.js';
+import { assessUrlRisks } from './url-risk.js';
 import { encodeUrl } from './qr-encode.js';
 import { renderExportPng } from './qr-render.js';
 import { canCopyImage, copyPngBlob } from './clipboard.js';
@@ -43,6 +44,7 @@ export function createQrSession(rawUrl, { doc = globalThis.document, env = globa
     href: verdict.href,
     hostname: verdict.hostname,
     qr,
+    risks: assessUrlRisks(verdict.href), // advisory only (REQ-URL-06..08)
     canCopy: canCopyImage(env),
 
     /** @returns {Promise<{ok: boolean, message: string}>} */

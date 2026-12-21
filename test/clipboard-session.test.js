@@ -94,3 +94,10 @@ test('download file names are sanitised', () => {
   assert.equal(pngFileName(''), 'qr-code.png');
   assert.equal(pngFileName(undefined), 'qr-code.png');
 });
+
+test('session: exposes advisory risks without blocking (REQ-URL-06..08)', () => {
+  const s = createQrSession('http://192.168.1.5/admin?token=abc', { doc: fakeDoc(), env: fakeEnv() });
+  assert.equal(s.ok, true);
+  assert.deepEqual(s.risks.map((r) => r.code), ['secret-param', 'insecure-http', 'local-host']);
+  assert.deepEqual(createQrSession('https://example.com/', { doc: fakeDoc(), env: fakeEnv() }).risks, []);
+});

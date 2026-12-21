@@ -67,3 +67,21 @@ test('CSS: no remote resources or imports', () => {
     assert.equal(/@import|url\s*\(/i.test(s), false, f);
   }
 });
+
+test('HTML: no-referrer policy and no element id/name that could clobber the qrcodegen global (SR-10)', () => {
+  for (const f of html) {
+    const s = read(f);
+    assert.match(s, /<meta name="referrer" content="no-referrer">/, `${f}: referrer policy`);
+    assert.equal(/\s(id|name)\s*=\s*["']qrcodegen["']/i.test(s), false, `${f}: DOM clobbering of qrcodegen`);
+  }
+});
+
+test('UI entry points have a last-resort error handler that shows a generic message (REQ-ERR-01)', () => {
+  assert.match(code('popup/popup.js'), /main\(\)\.catch\(\(\) => showError\(UNEXPECTED_ERROR_MESSAGE\)\)/);
+  assert.match(code('present/present.js'), /try \{\s*main\(\);\s*\} catch \{\s*showError\(UNEXPECTED_ERROR_MESSAGE\);/);
+});
+
+test('warnings are rendered on both pages (REQ-URL-06..08)', () => {
+  for (const f of ['popup/popup.js', 'present/present.js']) assert.match(code(f), /renderRiskList\(ui\.risks, session\.risks\)/, f);
+  for (const f of html) assert.match(read(f), /<ul id="risks" class="risks" role="alert" hidden><\/ul>/, f);
+});
