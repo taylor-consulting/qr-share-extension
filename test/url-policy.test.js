@@ -1,7 +1,7 @@
-// Evals E-URL-* (docs/EVALS.md) — REQ-URL-01..05, REQ-UI-02.
+// Evals E-URL-* (docs/EVALS.md) — REQ-URL-01..05, REQ-URL-09, REQ-UI-02.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateUrl, MAX_URL_LENGTH, Reason, REASON_MESSAGES, ALLOWED_PROTOCOLS } from '../src/url-policy.js';
+import { evaluateUrl, MAX_URL_LENGTH, MAX_RAW_LENGTH, Reason, REASON_MESSAGES, ALLOWED_PROTOCOLS } from '../src/url-policy.js';
 
 test('accepts http and https URLs and returns the normalised href', () => {
   const a = evaluateUrl('https://Example.COM/path?x=1#y');
@@ -83,4 +83,16 @@ test('length is measured on the normalised (percent-encoded) form', () => {
 test('results are frozen (cannot be tampered with downstream)', () => {
   assert.ok(Object.isFrozen(evaluateUrl('https://example.com')));
   assert.ok(Object.isFrozen(evaluateUrl('about:blank')));
+});
+
+test(`E-URL-07: raw input over ${MAX_RAW_LENGTH} characters is rejected before parsing (REQ-URL-09)`, () => {
+  assert.equal(MAX_RAW_LENGTH, 4096);
+  // Whitespace that WHATWG URL would strip: a 4096-char raw string can still normalise to a short URL.
+  const pad = (n) => 'https://example.com/' + ' '.repeat(n - 'https://example.com/'.length);
+  assert.equal(evaluateUrl(pad(MAX_RAW_LENGTH)).ok, true);
+  assert.equal(evaluateUrl(pad(MAX_RAW_LENGTH + 1)).reason, Reason.TOO_LONG);
+  const huge = 'https://example.com/?' + 'a'.repeat(2 * 1024 * 1024);
+  const t0 = performance.now();
+  assert.equal(evaluateUrl(huge).reason, Reason.TOO_LONG);
+  assert.ok(performance.now() - t0 < 5, 'rejected without parsing');
 });
