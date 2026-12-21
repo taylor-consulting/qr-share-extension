@@ -85,6 +85,21 @@ def main():
             ph.goto(f'{base}/popup/popup.html'); ph.wait_for_timeout(500)
             res['popup_decoded_ok'] = decode(ph.locator('main').screenshot())[0] == POPUP_URL
             res['popup_url_text'] = ph.text_content('#qr-url')
+            res['popup_no_warning_ok'] = ph.is_hidden('#risks')
+
+            # E-E2E-07 (REQ-URL-06..08): warnings visible to the presenter, value never shown,
+            # hidden in full screen, QR still decodes.
+            risky = 'http://192.168.1.10/doc?token=S3cr3tValue'
+            pr = ctx.new_page()
+            pr.on('pageerror', lambda e: errors.append(str(e)))
+            pr.goto(f'{base}/present/present.html#' + quote(risky, safe='')); pr.wait_for_timeout(600)
+            risk_codes = pr.eval_on_selector_all('#risks li', 'els => els.map(e => e.dataset.risk)')
+            risk_text = pr.text_content('#risks') or ''
+            res['present_warnings_ok'] = (risk_codes == ['secret-param', 'insecure-http', 'local-host']
+                                          and '"token"' in risk_text and 'S3cr3tValue' not in risk_text)
+            pr.keyboard.press('f'); pr.wait_for_timeout(600)
+            res['present_warning_hidden_fullscreen_ok'] = pr.is_hidden('#risks')
+            res['present_risky_decoded_ok'] = decode(pr.screenshot())[0] == risky
             res['page_errors_and_console'] = errors
             ctx.close()
     finally:
