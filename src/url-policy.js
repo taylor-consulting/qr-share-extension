@@ -11,7 +11,7 @@
 // is rejected, because those URLs are either meaningless on a phone, local to
 // this machine, or dangerous to hand to someone else's device.
 //
-// Requirement IDs (docs/SPEC.md): REQ-URL-01..06.
+// Requirement IDs (docs/SPEC.md): REQ-URL-01..05.
 
 /** Only these schemes may be encoded (REQ-URL-01). */
 export const ALLOWED_PROTOCOLS = Object.freeze(['http:', 'https:']);

@@ -18,7 +18,7 @@ export function getExtensionApi(g = globalThis) {
  * With only the `activeTab` permission, `tab.url` is populated solely because
  * the user just invoked our toolbar button / shortcut on that tab. On pages the
  * browser protects (e.g. the extension stores) it can be undefined — callers
- * must treat null as "not available" (REQ-URL-05).
+ * must treat null as "not available" (REQ-URL-02).
  */
 export async function getActiveTabUrl(api) {
   const tabs = await api.tabs.query({ active: true, currentWindow: true });

@@ -1,4 +1,4 @@
-// Evals E-CP-* — REQ-CP-01, REQ-CP-03, REQ-CP-04, REQ-URL-05.
+// Evals E-CP-* — REQ-CP-01, REQ-CP-03, REQ-CP-04, REQ-URL-01.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { canCopyImage, copyPngBlob } from '../src/clipboard.js';

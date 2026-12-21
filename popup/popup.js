@@ -18,6 +18,7 @@ const ui = {
   section: $('qr-section'), canvas: $('qr-canvas'), host: $('qr-host'), url: $('qr-url'),
   error: $('error'), status: $('status'),
   copy: $('btn-copy'), download: $('btn-download'), present: $('btn-present'),
+  actions: $('actions'), hint: $('present-hint'),
 };
 
 function setStatus(message) { ui.status.textContent = message; }
@@ -26,6 +27,7 @@ function showError(message) {
   ui.section.hidden = true;
   ui.error.textContent = message;
   ui.error.hidden = false;
+  ui.actions.hidden = true; // nothing to act on: don't show dead buttons
 }
 
 /** Draw at device-pixel resolution with integer module size, then scale down by CSS for crispness. */
@@ -59,6 +61,7 @@ async function main() {
   ui.copy.disabled = false;
   ui.download.disabled = false;
   ui.present.disabled = !api;
+  ui.hint.hidden = false;
   if (!session.canCopy) ui.copy.title = 'Image copy is not supported in this browser';
 
   ui.copy.addEventListener('click', async () => setStatus((await session.copy()).message));
