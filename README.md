@@ -154,5 +154,15 @@ scripts/             package, icons, vendor derivation, golden fixtures, E2E
 
 ## License
 
-MIT © 2026 Joel — see [LICENSE](LICENSE). Vendored QR library © Project Nayuki,
-MIT — see [vendor/LICENSE-qrcodegen.txt](vendor/LICENSE-qrcodegen.txt).
+MIT © 2026 Joel Taylor, Taylor Consulting, LLC — see [LICENSE](LICENSE).
+
+## Third-party notices
+
+QR Share bundles one third-party component:
+
+| Component | Project Nayuki QR Code generator library, v1.8.0 |
+|---|---|
+| License | MIT — Copyright (c) Project Nayuki |
+| Source | https://github.com/nayuki/QR-Code-generator, tag `v1.8.0`, commit `720f62bddb7226106071d4728c292cb1df519ceb` |
+| Upstream file | `typescript-javascript/qrcodegen.ts` (vendored unmodified as `vendor/qrcodegen.ts`; the shipped `vendor/qrcodegen.js` is mechanically derived from it — see [vendor/README.md](vendor/README.md)) |
+| Full license text | [vendor/LICENSE-qrcodegen.txt](vendor/LICENSE-qrcodegen.txt), shipped inside both `qr-share-chromium.zip` and `qr-share-firefox.zip` |
