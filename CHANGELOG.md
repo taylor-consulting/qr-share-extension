@@ -4,6 +4,25 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-12-21
+
+Result of the framework-mapped self-review in `docs/SECURITY_REVIEW.md`.
+
+### Added
+- Advisory warnings in the popup and Present toolbar (hidden in full screen)
+  for secret-looking query/fragment parameters (names only, never values),
+  plain `http:` links, and loopback/private/intranet hosts
+  (REQ-URL-06..08; SR-01, SR-02).
+- `docs/SECURITY_REVIEW.md`; remediation targets in `SECURITY.md`.
+
+### Security
+- Raw URL input capped at 4096 characters before parsing (REQ-URL-09, SR-04).
+- Last-resort error handlers in popup and Present show a generic message
+  with no URL or exception text (REQ-ERR-01, SR-06).
+- Present view re-runs validation on `hashchange` (SR-03).
+- `<meta name="referrer" content="no-referrer">` on extension pages.
+- Static test against DOM clobbering of the `qrcodegen` global (SR-10).
+
 ## [1.0.0] — 2026-12-21
 
 ### Added

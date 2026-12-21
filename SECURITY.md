@@ -4,7 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 1.0.x | ✅ |
+| 1.1.x | ✅ |
+| 1.0.x | ❌ (upgrade to 1.1.x: adds risky-link warnings) |
 
 ## Reporting a vulnerability
 
@@ -12,6 +13,24 @@ Please **do not open a public issue** for security problems. Use GitHub's
 private vulnerability reporting for this repository (*Security* tab →
 *Report a vulnerability*). Include steps to reproduce, browser and version, and
 impact. You should receive an acknowledgement within 7 days.
+
+## Remediation targets
+
+Measured from confirmation of the report (or from public disclosure of a
+vulnerability in the vendored library), severity per the OWASP Risk Rating
+Methodology:
+
+| Severity | Fix released to the stores |
+|---|---|
+| Critical | 7 days |
+| High | 30 days |
+| Medium | 90 days |
+| Low | next planned release |
+
+**Vendored library (Project Nayuki qrcodegen):** reviewed at least every 6
+months and whenever upstream tags a release or publishes an advisory; updates
+follow `vendor/README.md` (tagged commit, diff review, re-derive, re-pin hashes,
+golden fixtures). A component inventory is in `vendor/README.md`.
 
 ## Security design commitments
 
@@ -27,5 +46,9 @@ without an Architecture Decision Record in `docs/ARCHITECTURE.md`:
 6. Third-party code is vendored and SHA-256 pinned (`vendor/README.md`);
    zero npm dependencies; no build step.
 7. URLs are never logged.
+8. Raw input is bounded (4096 chars) before parsing; unexpected errors show a
+   generic message that contains neither the URL nor exception text.
+9. Risky links (secret-looking parameters, plain http, private hosts) are
+   warned about; parameter values are never displayed.
 
-Threat model: `docs/THREAT_MODEL.md`.
+Threat model: `docs/THREAT_MODEL.md`. Latest security review: `docs/SECURITY_REVIEW.md`.

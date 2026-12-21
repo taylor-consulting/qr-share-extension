@@ -23,3 +23,9 @@ Feature: Security boundary of the extension
   Scenario: No URL logging
     When I inspect first-party code
     Then there are no console logging calls
+
+  @REQ-ERR-01
+  Scenario: Unexpected error
+    Given an unexpected error occurs while the popup or Present view starts
+    Then I see a generic "Something went wrong" message
+    And the message contains neither the URL nor the error details

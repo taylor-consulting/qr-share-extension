@@ -63,6 +63,11 @@ Patterns: *Ubiquitous* ("The extension shall…"), *Event-driven* ("When…"),
 | REQ-URL-03 | If the URL contains a username or password, then the extension shall not generate a QR code and shall display an explanatory message. | Unwanted | OD-3 |
 | REQ-URL-04 | If the normalised URL exceeds 300 characters, then the extension shall not generate a QR code and shall display a message stating the limit. | Unwanted | OD-1 |
 | REQ-URL-05 | The extension shall encode exactly the normalised URL that it displays. | Ubiquitous | OD-3 |
+| REQ-URL-06 | If the URL's query or fragment contains a parameter whose name or value looks like a secret (e.g. `token`, `code`, `sig`, `X-Amz-Signature`, a `*_token` suffix, or a JWT value), then the extension shall display a warning naming at most three such parameters, shall never display their values, and shall still allow the QR code to be used. | Unwanted | OD-3 |
+| REQ-URL-07 | If the URL scheme is `http`, then the extension shall display a warning that the link is not encrypted. | Unwanted | OD-3 |
+| REQ-URL-08 | If the URL host is loopback, private (RFC 1918 / CGNAT / link-local / IPv6 ULA), single-label or under a private DNS suffix (`.local`, `.internal`, `.lan`, `.home.arpa`, `.corp`, `.intranet`, `.localhost`), then the extension shall display a warning that phones may not reach it and that it reveals an internal address. | Unwanted | OD-1, OD-3 |
+| REQ-URL-09 | If the raw URL string exceeds 4096 characters, then the extension shall reject it as too long without parsing it. | Unwanted | OD-3 |
+| REQ-ERR-01 | If an unexpected error occurs while the popup or Present view is starting, then the extension shall display a generic error message that contains neither the URL nor the exception text. | Unwanted | OD-3 |
 | REQ-CP-01 | When the user selects *Copy QR image*, the extension shall place a PNG image of the QR code on the system clipboard and confirm success. | Event | OD-2 |
 | REQ-CP-02 | The extension shall export PNG images of at least 1024 × 1024 pixels with an integer number of pixels per module. | Ubiquitous | OD-2 |
 | REQ-CP-03 | If writing to the clipboard is unsupported or denied, then the extension shall display a message directing the user to *Download PNG*. | Unwanted | OD-2 |
@@ -95,6 +100,11 @@ Patterns: *Ubiquitous* ("The extension shall…"), *Event-driven* ("When…"),
 | REQ-URL-03 | rejected-urls: *Credentials are refused* | E-URL-04 | `src/url-policy.js` |
 | REQ-URL-04 | long-url: *At the limit* / *Over the limit* | E-URL-06, E-QR-04, E-QR-05 | `src/url-policy.js`, `src/qr-encode.js` |
 | REQ-URL-05 | show-qr: *Show QR for a web page* | E-QR-01, E-E2E-01..03, E-E2E-06 | `src/qr-session.js` |
+| REQ-URL-06 | url-warnings: *Secret-looking parameter* / *Secret in the fragment* | E-RISK-01..03, E-RISK-07, E-SEC-09 | `src/url-risk.js`, `ui/risk-list.js` |
+| REQ-URL-07 | url-warnings: *Plain http* | E-RISK-05 | `src/url-risk.js` |
+| REQ-URL-08 | url-warnings: *Private or intranet host* | E-RISK-06 | `src/url-risk.js` |
+| REQ-URL-09 | long-url: *Oversized raw input* | E-URL-07 | `src/url-policy.js` |
+| REQ-ERR-01 | security-boundary: *Unexpected error* | E-ERR-01 | `popup/popup.js`, `present/present.js`, `ui/risk-list.js` |
 | REQ-CP-01 | copy-png: *Copy QR image for a slide* | E-CP-01, E-E2E-02, M-03 | `src/clipboard.js` |
 | REQ-CP-02 | copy-png: *Copied image is slide-ready* | E-RND-02, E-E2E-02 | `src/qr-render.js` |
 | REQ-CP-03 | copy-png: *Clipboard unavailable* | E-CP-02 | `src/qr-session.js` |

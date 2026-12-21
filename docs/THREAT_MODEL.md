@@ -22,12 +22,15 @@
 | **T**ampering | Crafted fragment opens Present view with `javascript:` | Present page re-validates with the same policy; no `web_accessible_resources`, so web pages cannot navigate to it | — |
 | **R**epudiation | — | Not applicable: no accounts, no server, no shared state. | — |
 | **I**nformation disclosure | URL sent to a third-party QR API / analytics | All generation local; zero network; no telemetry; Firefox `data_collection_permissions: none` | — |
-| **I**nformation disclosure | Broadcasting a URL with credentials or a session token | `user:pass@` URLs refused (REQ-URL-03). Full URL always visible before sharing | Tokens in query strings (`?token=…`) are not detected — the user must check the URL shown. Considered for v1.x: warn on common secret-looking parameters. |
-| **I**nformation disclosure | Local/internal pages (`file:`, `chrome://`, intranet) shown to a room | Scheme allow-list (http/https only). Intranet http(s) hosts are allowed by design | Sharing an intranet URL is a user choice; it is visible in the hostname line. |
+| **I**nformation disclosure | Broadcasting a URL with credentials or a session token | `user:pass@` URLs refused (REQ-URL-03). Full URL always visible before sharing | **v1.1:** secret-looking parameter names/JWT values in the query **or fragment** trigger a warning that names the parameter but never shows the value (REQ-URL-06, SR-01). Heuristic: unusual names are missed, so the user must still read the URL. Warn, not block — see SECURITY_REVIEW.md SR-01. |
+| **I**nformation disclosure | Local/internal pages (`file:`, `chrome://`, intranet) shown to a room | Scheme allow-list (http/https only). **v1.1:** loopback/private/intranet hosts and plain `http:` trigger warnings (REQ-URL-07/08, SR-02) | Sharing an intranet URL is still a user choice; split-horizon DNS names that look public are not detected. |
 | **I**nformation disclosure | URLs leaking into logs/crash reports | No logging calls (test-enforced, REQ-SEC-05) | Present-tab URL fragment can appear in local history (ADR-007). |
-| **D**enial of service | Very long URL → unscannable or slow code | 300-char cap, encoder max version 13 | — |
+| **D**enial of service | Very long URL → unscannable or slow code | Raw input capped at 4096 chars before parsing (REQ-URL-09), 300-char normalised cap, encoder max version 13 | — |
+| **D**enial of service | Unexpected exception leaves a blank popup | Last-resort handler with a generic message (REQ-ERR-01) | — |
 | **E**levation of privilege | XSS inside extension pages via page-controlled strings (title/URL) | Only `textContent`; no innerHTML/eval (test-enforced); strict CSP; no page title used at all | — |
 | **E**levation of privilege | Extension used as a stepping stone to read pages | `activeTab` only, no host permissions, no content scripts, no background | — |
+
+Full framework-mapped review: `docs/SECURITY_REVIEW.md`.
 
 ## Out of scope
 Compromised browser or OS; malicious browser extensions with broader

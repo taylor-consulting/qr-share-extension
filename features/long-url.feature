@@ -19,3 +19,10 @@ Feature: Keep QR codes scannable from a distance
     Given the active tab URL is "https://example.com/" followed by 100 "é" characters
     When I open the QR Share popup
     Then no QR code is shown because the normalised URL exceeds 300 characters
+
+  @REQ-URL-09 @OD-3
+  Scenario: Oversized raw input
+    Given the active tab URL string is longer than 4096 characters
+    When I open the QR Share popup
+    Then no QR code is shown
+    And the address is rejected as too long without being parsed

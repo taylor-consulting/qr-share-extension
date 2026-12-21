@@ -20,6 +20,14 @@ threshold**. Three layers, cheapest first:
 | E-URL-04 | rejected-urls: Credentials | "rejects URLs carrying credentials" | 3/3 rejected |
 | E-URL-05 | show-qr: Look-alike domain | "internationalised hostnames… punycode" | hostname = `xn--pple-43d.com`; href pure ASCII |
 | E-URL-06 | long-url: At / Over / Non-ASCII | "length cap…", "length is measured on the normalised form" | 300 accepted, 301 rejected, 100×"é" rejected |
+| E-URL-07 | long-url: Oversized raw input | "E-URL-07: raw input over 4096…" | 4096 accepted, 4097 rejected, 2 MB rejected in < 5 ms |
+| E-RISK-01 | url-warnings: Secret-looking parameter | `url-risk.test.js` "E-RISK-01" | 9/9 secret URLs flagged `secret-param` only |
+| E-RISK-02 | url-warnings: Secret in the fragment | "E-RISK-02" | `#access_token=`, `#/cb?code=` and a JWT value flagged |
+| E-RISK-03 | url-warnings: Secret-looking parameter | "E-RISK-03" | value never in message; ≤ 3 names + "and N more"; names ≤ 32 chars |
+| E-RISK-04 | url-warnings: Ordinary link | "E-RISK-04" | 0 warnings on 10 ordinary URLs (incl. public IPv4/IPv6/mapped) |
+| E-RISK-05 | url-warnings: Plain http | "E-RISK-05" | http flagged, https not |
+| E-RISK-06 | url-warnings: Private or intranet host | "E-RISK-06" | 20/20 private hosts flagged; decimal/hex IPv4 normalised and flagged |
+| E-RISK-07 | url-warnings: Secret-looking parameter | "E-RISK-07"; `clipboard-session.test.js` "session: exposes advisory risks…" | frozen results; rendered as `<li>` via textContent; session carries risks without blocking |
 | E-QR-01 | show-qr: Show QR | `qr-encode.test.js` "matches the upstream Python reference…" | 5/5 golden matrices identical module-for-module |
 | E-QR-02 | show-qr: Show QR | "is deterministic" | identical matrices on repeat |
 | E-QR-03 | show-qr: Show QR | "ECC is at least M" | every case ≥ M |
@@ -41,8 +49,10 @@ threshold**. Three layers, cheapest first:
 | E-SUP-01 | security-boundary: Pinned supply chain | `vendor.test.js` hash tests | both SHA-256 match |
 | E-SUP-02 | security-boundary: Pinned supply chain | "…mechanical derivation of the unmodified upstream TS" | byte-identical (skips only on a different Node release) |
 | E-SUP-03 | security-boundary: Pinned supply chain | "vendored code contains no network or dynamic-code primitives" | 0 findings |
+| E-SEC-09 | url-warnings / security-boundary | `static-security.test.js` "HTML: no-referrer…", "warnings are rendered on both pages" | referrer meta on both pages; no `id`/`name` = `qrcodegen`; risk list wired on both pages |
+| E-ERR-01 | security-boundary: Unexpected error | "UI entry points have a last-resort error handler…" | both entry points route failures to `showError(UNEXPECTED_ERROR_MESSAGE)` |
 
-**Latest result (2026-12-21, Node 22.23.4):** 50 tests, 50 pass, 0 fail, 0 skipped.
+**Latest result (2026-12-21, Node 22.23.4, v1.1.0):** 62 tests, 62 pass, 0 fail, 0 skipped.
 
 ## 2. Automated browser E2E (optional)
 
@@ -55,13 +65,14 @@ threshold**. Three layers, cheapest first:
 | E-E2E-04 | rejected-urls: Tampered Present link | Present view with `javascript:` fragment | no canvas, error shown |
 | E-E2E-05 | rejected-urls: Non-web schemes | Popup whose active tab is an extension page | error shown, action buttons hidden |
 | E-E2E-06 | show-qr: Show QR | Popup render with **only `tabs.query` stubbed** (the real `activeTab` grant needs a human click) | popup QR decodes to exact URL; URL text shown |
+| E-E2E-07 | url-warnings: Secret / http / private host; Warning stays with the presenter; Ordinary link | Present view for `http://192.168.1.10/doc?token=S3cr3tValue`; press F; popup for an ordinary URL | 3 warnings (`secret-param`, `insecure-http`, `local-host`), `"token"` named, value absent; warnings hidden in full screen; QR decodes to the exact URL; ordinary URL shows none |
 | — | all | Page errors / console messages | 0 |
 
 **Latest result (2026-12-21, Google Chrome 159.0.8154.58, Linux/X11):** all
 checks passed — registered without errors; Present, clipboard and download
 PNGs decoded to `https://example.com/survey?id=42&lang=en`; clipboard image
 1036 × 1036 px; popup decoded `https://forms.office.com/r/AbCdEf1234?origin=lprLink`;
-0 page errors, 0 console messages.
+0 page errors, 0 console messages. Re-run for v1.1.0 (2026-12-21, Google Chrome 159.0.8154.58, Linux/X11): all checks above plus E-E2E-07 passed, 0 page errors.
 
 Firefox static check: `npx web-ext lint` on the packaged files (2026-12-21) —
 0 errors, 0 notices, 1 warning: `KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION`
@@ -85,3 +96,4 @@ browsers.**
 | M-06 | show-qr: Keyboard & screen reader | Tab through popup; activate with Enter/Space; with NVDA/Narrator/VoiceOver copy the image | Visible focus ring on every control; "QR image copied…" announced |
 | M-07 | security-boundary | Install from the zip; read the install prompt; open DevTools → Network on popup and Present page while using every button | No permission warning (Chrome/Edge); Firefox shows no data-collection/permission prompt; 0 network requests |
 | M-08 | copy-png: Download | Click *Download PNG* in the popup **and** in the Present view | File `qr-<host>.png` saved (see README caveat about Firefox popups) |
+| M-09 | url-warnings | Open the popup on `https://example.com/?token=x`, `http://neverssl.com/`, `http://192.168.1.1/`; click *Present*; press F | Amber warning(s) shown in popup and Present toolbar, value `x` never shown; warning hidden in full screen; QR still usable |
