@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Share — Present</title>
+  <link rel="stylesheet" href="../ui/common.css">
+  <link rel="stylesheet" href="present.css">
+  <script src="../vendor/qrcodegen.js" defer></script>
+  <script type="module" src="present.js"></script>
+</head>
+<body>
+  <header class="toolbar" id="toolbar">
+    <button type="button" id="btn-fullscreen" class="primary" disabled>Full screen (F)</button>
+    <button type="button" id="btn-copy" disabled>Copy QR image</button>
+    <button type="button" id="btn-download" disabled>Download PNG</button>
+    <span id="status" class="status" role="status" aria-live="polite"></span>
+  </header>
+
+  <main class="stage" id="stage">
+    <h1 class="visually-hidden">QR code for presenting</h1>
+    <canvas id="qr-canvas" role="img" aria-label="QR code" hidden></canvas>
+    <p class="host" id="qr-host"></p>
+    <p class="url" id="qr-url"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>
