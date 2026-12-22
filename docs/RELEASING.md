@@ -64,10 +64,14 @@ anyone's laptop. Traceability: OD-5, REQ-REL-01..05 ([SPEC.md](SPEC.md) §2a),
 | `Commit … is not on main` | The tag points at a branch commit. Delete it and tag the merge commit on `main`. |
 | `A release for vX.Y.Z already exists` | By design. Bump to the next patch version. (If the existing one is a hand-made **draft**, delete the draft first, then re-run the failed workflow.) |
 
-## Recommended repository settings (admin, one-time)
+## Repository settings (admin)
 
-* **Tag ruleset** for `refs/tags/v*`: restrict creation to maintainers, block
-  deletion and updates. That makes a pushed release tag immutable too.
+* **Tag ruleset `protect-release-tags`** for `refs/tags/v*` is defined in
+  `scripts/admin/ruleset-tags.json` and applied by
+  `scripts/admin/Set-RepoSecurity.ps1` (REQ-ADM-02). Only the repository Admin
+  role can create, move or delete a `v*` tag, so only an admin can start a
+  release. Apply it before pushing the first tag. The fixes in the table above
+  that delete a tag also need the Admin role.
 * **Immutable releases** (Settings → General → Releases), if available on the
   plan: assets and tags of a published release can no longer be changed.
 

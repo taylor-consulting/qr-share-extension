@@ -26,6 +26,25 @@ All notable changes to this project are documented here. Format follows
   reproducible, on every PR into `main` and every push to `main`. The
   `protect-main` ruleset requires it (REQ-CI-01/02, E-CI-01..03,
   `features/ci-gate.feature`).
+- Repository settings as code: `scripts/admin/Set-RepoSecurity.ps1` with
+  `ruleset-main.json` and `ruleset-tags.json` is now the reviewed source of
+  truth for the repo's GitHub security settings (REQ-ADM-01..03, E-ADM-01..03,
+  `features/repo-security.feature`, `test/admin-script.test.js`).
+- **Set-RepoSecurity 4.0.0**: new ruleset `protect-release-tags` on
+  `refs/tags/v*` (no creation, update or deletion; only the repository Admin
+  role may bypass), so only a maintainer can start a release. Rulesets are
+  loaded from the JSON files (no second copy inside the script), read back
+  after writing and compared, so a re-run reports drift as FAILED. Prints its
+  version on the first line.
+- Set-RepoSecurity 3.0.0 (2026-12-22, run by hand before versioning): requires
+  the CI check `test` on `protect-main`, only when `ci.yml` is on `main`.
+- Set-RepoSecurity 2.0.0 (2026-12-22): ruleset lookup no longer uses `gh --jq`
+  (Windows PowerShell 5.1 strips inner double quotes, so the lookup failed
+  and a duplicate POST returned 422); CodeQL languages derived from the repo;
+  full GitHub error bodies shown on failure.
+- Set-RepoSecurity 1.0.0 (2026-12-22): initial baseline (private
+  vulnerability reporting, Dependabot, secret scanning + push protection,
+  CodeQL, Actions restrictions, wiki/projects off, ruleset `protect-main`).
 
 ### Changed
 - Copyright holder is now Joel Taylor, Taylor Consulting, LLC.

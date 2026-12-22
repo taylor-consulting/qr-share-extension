@@ -106,6 +106,9 @@ Patterns: *Ubiquitous* ("The extension shall…"), *Event-driven* ("When…"),
 | REQ-X-01 | The extension shall run from one unmodified package in Chrome, Edge, Dia and Firefox ≥ 140. | Ubiquitous | OD-4 |
 | REQ-CI-01 | When a pull request targets `main`, the repository shall block merge until the CI job `test` succeeds. | Event | OD-3 |
 | REQ-CI-02 | If any automated test is skipped or the package build is not byte-for-byte reproducible, then the `test` job shall fail. | Unwanted | OD-3 |
+| REQ-ADM-01 | The repository shall define its GitHub security settings (security features, Actions policy and rulesets) in version-controlled files under `scripts/admin/`, changed only through a pull request. | Ubiquitous | OD-3 |
+| REQ-ADM-02 | If an actor without the repository Admin role attempts to create, move or delete a tag matching `v*`, then the repository shall reject the change. | Unwanted | OD-3 |
+| REQ-ADM-03 | When a maintainer runs `Set-RepoSecurity.ps1`, the script shall read back every ruleset it writes and report any difference from its JSON file as FAILED. | Event | OD-3 |
 
 ## 4. Traceability
 
@@ -143,3 +146,6 @@ Patterns: *Ubiquitous* ("The extension shall…"), *Event-driven* ("When…"),
 | REQ-X-01 | (all scenarios, per browser) | M-05 | `manifest.json`, `src/browser-api.js` |
 | REQ-CI-01 | ci-gate: *Pull request into main is gated* | E-CI-01, E-CI-02 | `.github/workflows/ci.yml`, ruleset `protect-main` (`Set-RepoSecurity.ps1`) |
 | REQ-CI-02 | ci-gate: *Skipped test or irreproducible package fails the gate* | E-CI-03 | `.github/workflows/ci.yml` |
+| REQ-ADM-01 | repo-security: *Settings change only through review* | E-ADM-01, E-ADM-03 | `scripts/admin/*`, `test/admin-script.test.js` |
+| REQ-ADM-02 | repo-security: *Only an admin can push a release tag* | E-ADM-02, E-ADM-04 | `scripts/admin/ruleset-tags.json` |
+| REQ-ADM-03 | repo-security: *Drift is reported* | E-ADM-03, E-ADM-05 | `scripts/admin/Set-RepoSecurity.ps1` (`Set-Ruleset`, `Get-RulesetDiff`) |

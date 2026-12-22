@@ -69,6 +69,20 @@ flakier, and a flaky required check trains people to bypass checks.
 | E-CI-02 | ci-gate: Pull request into main is gated | `GET /repos/{owner}/{repo}/rulesets/{id}` | `required_status_checks` contains `{context: "test", integration_id: 15368}`; `bypass_actors` empty |
 | E-CI-03 | ci-gate: Skipped test or irreproducible package fails the gate | TAP summary + two `scripts/package.mjs` builds | `# skipped 0`; `sha256sum --check` OK on the second build |
 
+## 2c. Repository settings as code
+
+E-ADM-01..03 run in `node --test` (`test/admin-script.test.js`), so the CI gate
+protects them. E-ADM-04..05 need admin access to the live repo and are run by
+the maintainer.
+
+| Eval | Scenario | Check | Threshold |
+|---|---|---|---|
+| E-ADM-01 | repo-security: Settings change only through review | `scripts/admin/ruleset-main.json` | rules = deletion, non_fast_forward, pull_request, required_status_checks; `bypass_actors` empty; check `test`/15368 names a real job in `ci.yml` |
+| E-ADM-02 | repo-security: Only an admin can push a release tag | `scripts/admin/ruleset-tags.json` | target `tag`, include `refs/tags/v*`, creation/update/deletion rules; only bypass is `RepositoryRole` 5 (Admin) |
+| E-ADM-03 | repo-security: Drift is reported | static checks on `Set-RepoSecurity.ps1` | semver `$ScriptVersion` has a CHANGELOG entry; reads both JSON files; read-back compare present; ASCII only; no tokens; no `--jq` |
+| E-ADM-04 | repo-security: Only an admin can push a release tag | a write-only collaborator (or a test account) runs `git push origin v0.0.0-test` | push rejected by `protect-release-tags` |
+| E-ADM-05 | repo-security: Drift is reported | change the tag ruleset in Settings, re-run the script | script restores it and every row is OK; when it cannot, the row is FAILED with the difference |
+
 ## 2. Automated browser E2E (optional)
 
 | Eval | Scenario | Check | Threshold |

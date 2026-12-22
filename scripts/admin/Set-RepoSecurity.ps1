@@ -3,10 +3,16 @@
   Applies the QR Share repository security baseline with YOUR gh login.
 
 .DESCRIPTION
+  Repository settings as code: this file plus the ruleset-*.json files next to
+  it are the reviewed, versioned source of truth for the repo's GitHub
+  security settings (REQ-ADM-01). Change them only through a pull request.
+
   Run by a repo admin, not by a third-party app: least privilege (Saltzer &
   Schroeder, 1975). Idempotent (safe to re-run); prints one row per setting.
-  It makes GitHub API calls and nothing else. Works on Windows PowerShell 5.1
-  and PowerShell 7+.
+  Re-running is also the drift check: each ruleset is read back after it is
+  written and compared with its JSON file (REQ-ADM-03). It makes GitHub API
+  calls and nothing else, holds no secrets (it uses the caller's gh login),
+  and works on Windows PowerShell 5.1 and PowerShell 7+.
 
   Baseline (each item is low-risk and reversible in Settings):
     1. Private vulnerability reporting       -> SECURITY.md points reporters here
@@ -15,38 +21,38 @@
     4. CodeQL default setup                   -> languages taken from what GitHub detects
     5. Actions: read-only GITHUB_TOKEN, cannot approve PRs, GitHub-owned actions only
     6. Wiki and Projects off                  -> smaller public write surface
-    7. Ruleset "protect-main" on the default branch, no bypass (admins included):
-         no deletion, no force-push, changes only through a PR, review threads
-         resolved. 0 required approvals, so a solo maintainer can merge his own PR.
+    7. Ruleset "protect-main" (ruleset-main.json) on the default branch, no
+       bypass (admins included): no deletion, no force-push, changes only
+       through a PR, review threads resolved. 0 required approvals, so a solo
+       maintainer can merge his own PR.
     8. Required status check "test" (from .github/workflows/ci.yml) on the same
-       ruleset, added ONLY if ci.yml is on main; otherwise a SKIPPED row.
+       ruleset, kept ONLY if ci.yml is on main; otherwise a SKIPPED row.
+    9. Ruleset "protect-release-tags" (ruleset-tags.json) on refs/tags/v*:
+       only the repository Admin role may create, move or delete a release
+       tag (REQ-ADM-02). Pushing a v* tag starts the release workflow, so tag
+       creation is the "publish" privilege; separation of privilege keeps it
+       apart from ordinary write access. The release workflow never creates
+       tags (gh release create --verify-tag), so no app/Actions bypass exists.
 
-  v3 (2026-12-22): adds item 8 (CI gate). Items 1-7 and their rows are unchanged.
-
-  v2 fixes (2026-12-22):
-    - Ruleset lookup no longer uses `gh --jq` with embedded double quotes.
-      Windows PowerShell 5.1 strips those quotes when calling native programs,
-      so the filter became select(.name==protect-main), which jq parses as
-      `protect - main` -> "function not defined: main/0". The lookup came back
-      empty, the script POSTed a second ruleset with the same name, and GitHub
-      answered 422. JSON is now parsed with ConvertFrom-Json instead.
-    - CodeQL languages are derived from the repo (languages API + presence of
-      .github/workflows), not hard-coded. 'actions' was requested while the
-      repo had no workflow files -> 422 "languages ... not present".
-    - Failures now show GitHub's full error body (message, errors[], docs URL).
-      Under PS 5.1 + ErrorActionPreference=Stop, the first stderr line of a
-      native command was thrown immediately and the JSON body was lost.
+  Version history: CHANGELOG.md, entries "Set-RepoSecurity x.y.z".
 
 .EXAMPLE
   gh auth login            # once, as an org owner/admin
-  .\Set-RepoSecurity.ps1
+  powershell -ExecutionPolicy Bypass -File scripts\admin\Set-RepoSecurity.ps1
 #>
 #Requires -Version 5.1
 [CmdletBinding()]
 param([string]$Repo = 'taylor-consulting/qr-share-extension')
 
-$ErrorActionPreference = 'Stop'   # fail-safe default: anything unexpected stops the step
+$ScriptVersion = '4.0.0'           # semver; bump with a CHANGELOG entry (test/admin-script.test.js)
+$ErrorActionPreference = 'Stop'    # fail-safe default: anything unexpected stops the step
 $results = [System.Collections.Generic.List[object]]::new()
+# Windows PowerShell 5.1 ships an extended type for System.Array that makes
+# ConvertTo-Json emit {"value":[...],"Count":n} for some arrays, which would
+# corrupt request bodies built from the JSON files. Removing it affects this
+# session only; PowerShell 7 does not have it.
+if ($PSVersionTable.PSVersion.Major -lt 6) { Remove-TypeData System.Array -ErrorAction SilentlyContinue }
+Write-Host "Set-RepoSecurity $ScriptVersion  repo: $Repo"
 
 function Format-GhError {
   # Turn gh stderr + GitHub's JSON error body into one readable line.
@@ -115,14 +121,71 @@ function Step {
   }
 }
 
+function Read-Ruleset {
+  # Desired state comes from the reviewed JSON file, not from a copy in this
+  # script: one source of truth, so the two cannot silently disagree.
+  param([string]$FileName)
+  $path = Join-Path $PSScriptRoot $FileName
+  if (-not (Test-Path -LiteralPath $path)) { throw "Missing $path (run the script from a clone of the repo)." }
+  [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+}
+
+function Get-RulesetDiff {
+  # Compares the security-relevant parts of a live ruleset with the desired
+  # one. Returns one string per difference; empty means no drift.
+  param([object]$Live, [object]$Want)
+  $d = @()
+  $norm = { param($xs) (@($xs) | Where-Object { $null -ne $_ } | ForEach-Object { "$_" } | Sort-Object) -join ',' }
+  foreach ($k in 'target', 'enforcement') { if ("$($Live.$k)" -ne "$($Want.$k)") { $d += "$k is '$($Live.$k)', want '$($Want.$k)'" } }
+  foreach ($k in 'include', 'exclude') {
+    $l = & $norm $Live.conditions.ref_name.$k; $w = & $norm $Want.conditions.ref_name.$k
+    if ($l -ne $w) { $d += "ref_name.$k is [$l], want [$w]" }
+  }
+  $l = & $norm (@($Live.rules) | ForEach-Object { $_.type }); $w = & $norm (@($Want.rules) | ForEach-Object { $_.type })
+  if ($l -ne $w) { $d += "rules are [$l], want [$w]" }
+  $actor = { param($xs) & $norm (@($xs) | Where-Object { $_ } | ForEach-Object { "$($_.actor_type):$($_.actor_id):$($_.bypass_mode)" }) }
+  $l = & $actor $Live.bypass_actors; $w = & $actor $Want.bypass_actors
+  if ($l -ne $w) { $d += "bypass_actors are [$l], want [$w]" }
+  $checks = { param($rs) & $norm (@($rs.rules) | Where-Object { $_.type -eq 'required_status_checks' } |
+              ForEach-Object { @($_.parameters.required_status_checks) } | ForEach-Object { "$($_.context):$($_.integration_id)" }) }
+  $l = & $checks $Live; $w = & $checks $Want
+  if ($l -ne $w) { $d += "required checks are [$l], want [$w]" }
+  , $d
+}
+
+function Set-Ruleset {
+  # Upsert by name (repo-level rulesets only; org rulesets are not editable
+  # here), then read back and verify: trust, but verify the end state.
+  param([object]$Want)
+  $list = Invoke-Gh GET "repos/$Repo/rulesets?includes_parents=false&per_page=100"
+  $found = @(@($list) | Where-Object { $_.name -eq $Want.name })
+  if ($found.Count -gt 1) { throw "More than one ruleset named '$($Want.name)' (ids: $($found.id -join ', ')). Delete the extras in Settings > Rules." }
+  if ($found.Count -eq 1) {
+    $id = $found[0].id
+    Invoke-Gh PUT "repos/$Repo/rulesets/$id" $Want | Out-Null
+    $verb = 'updated'
+  } else {
+    $id = (Invoke-Gh POST "repos/$Repo/rulesets" $Want).id
+    $verb = 'created'
+  }
+  $live = Invoke-Gh GET "repos/$Repo/rulesets/$id"
+  $diff = Get-RulesetDiff $live $Want
+  if ($diff.Count -gt 0) { throw "$verb id $id but read-back differs: $($diff -join '; ')" }
+  "$verb id $id, read-back matches $($Want.name)"
+}
+
 # --- Preconditions (fail closed) ---------------------------------------------
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) not found. Install: winget install GitHub.cli' }
 $null = & gh auth status 2>&1
 if ($LASTEXITCODE -ne 0) { throw 'Not logged in. Run: gh auth login' }
 $repoInfo = Invoke-Gh GET "repos/$Repo"
 if ($repoInfo.permissions.admin -ne $true) { throw "Your gh account is not an admin of $Repo." }
+# Load both desired-state files before changing anything: a missing or broken
+# file stops the run here instead of half-way through.
+$mainRuleset = Read-Ruleset 'ruleset-main.json'
+$tagRuleset  = Read-Ruleset 'ruleset-tags.json'
 
-# --- Settings 1-6 (unchanged API calls from v1) --------------------------------
+# --- Settings 1-6 ------------------------------------------------------------
 Step 'Private vulnerability reporting' { Invoke-Gh PUT "repos/$Repo/private-vulnerability-reporting" }
 Step 'Dependabot alerts'               { Invoke-Gh PUT "repos/$Repo/vulnerability-alerts" }
 Step 'Dependabot security updates'     { Invoke-Gh PUT "repos/$Repo/automated-security-fixes" }
@@ -168,70 +231,37 @@ Step 'Actions: GitHub-owned actions only' {
 }
 Step 'Wiki and Projects off' { Invoke-Gh PATCH "repos/$Repo" @{ has_wiki = $false; has_projects = $false } }
 
-# --- Setting 7: ruleset (same payload as ruleset-main.json) --------------------
-# bypass_actors empty: no one, admins included, can skip the rules
-# (fail-safe defaults). 0 approvals keeps a solo maintainer unblocked.
-$ruleset = @{
-  name          = 'protect-main'
-  target        = 'branch'
-  enforcement   = 'active'
-  bypass_actors = @()
-  conditions    = @{ ref_name = @{ include = @('~DEFAULT_BRANCH'); exclude = @() } }
-  rules = @(
-    @{ type = 'deletion' },
-    @{ type = 'non_fast_forward' },
-    @{ type = 'pull_request'; parameters = @{
-        required_approving_review_count   = 0
-        dismiss_stale_reviews_on_push     = $true
-        require_code_owner_review         = $false
-        require_last_push_approval        = $false
-        required_review_thread_resolution = $true
-        allowed_merge_methods             = @('merge', 'squash') } }
-  )
-}
-
-# --- Setting 8: CI gate (required status check "test") ------------------------
+# --- Settings 7-8: protect-main + CI gate ------------------------------------
 # REQ-CI-01: merge into main is blocked until the CI job named "test" succeeds.
 # Fail-safe in the other direction too: a required check that never reports
-# locks main for everyone (bypass_actors is empty). So the rule is added ONLY
-# when .github/workflows/ci.yml is on the default branch AND declares a job
-# named "test". Otherwise the ruleset is written without it and a SKIPPED row
-# says why. If the lookup itself errors, the ruleset is left untouched.
-$ciContext       = 'test'    # == jobs.test.name in ci.yml; rename both together
-$ciIntegrationId = 15368     # GitHub Actions app id: only Actions can satisfy the check
+# locks main for everyone (bypass_actors is empty). So the required check from
+# ruleset-main.json is kept ONLY when .github/workflows/ci.yml is on the
+# default branch AND declares a job named after the check. Otherwise it is
+# dropped and a SKIPPED row says why. If the lookup errors, nothing is written.
+$ciRule = @(@($mainRuleset.rules) | Where-Object { $_.type -eq 'required_status_checks' })
+if ($ciRule.Count -ne 1 -or @($ciRule[0].parameters.required_status_checks).Count -ne 1) {
+  throw 'ruleset-main.json must contain exactly one required_status_checks rule with one check.'
+}
+$ciCheck         = @($ciRule[0].parameters.required_status_checks)[0]
+$ciContext       = $ciCheck.context          # == jobs.test.name in ci.yml; rename both together
+$ciIntegrationId = $ciCheck.integration_id   # GitHub Actions app id: only Actions can satisfy it
 $ciPath          = '.github/workflows/ci.yml'
 $ciState = $null; $ciError = $null
 try {
   $file = Invoke-Gh GET "repos/$Repo/contents/$ciPath`?ref=$($repoInfo.default_branch)"
   $yml  = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($file.content -replace '\s', '')))
-  if ($yml -match "(?m)^\s+name:\s*['`"]?$ciContext['`"]?\s*(#.*)?$") { $ciState = 'present' }
+  if ($yml -match "(?m)^\s+name:\s*['`"]?$([regex]::Escape($ciContext))['`"]?\s*(#.*)?$") { $ciState = 'present' }
   else { $ciState = 'noname' }
 } catch {
   if ($_.Exception.Message -match 'HTTP 404') { $ciState = 'absent' } else { $ciError = $_.Exception.Message }
 }
-if ($ciState -eq 'present') {
-  # strict=false: a solo maintainer is not forced to re-sync every PR with main
-  # before merging; the push-to-main run of the same job still tests the merge
-  # result. Flip to $true once several people merge concurrently.
-  $ruleset.rules += @{ type = 'required_status_checks'; parameters = @{
-      strict_required_status_checks_policy = $false
-      do_not_enforce_on_create             = $false
-      required_status_checks = @(@{ context = $ciContext; integration_id = $ciIntegrationId }) } }
+if ($ciState -ne 'present') {
+  $mainRuleset.rules = @(@($mainRuleset.rules) | Where-Object { $_.type -ne 'required_status_checks' })
 }
 
 Step 'Ruleset protect-main' {
   if ($ciError) { throw "Could not check $ciPath, ruleset left unchanged: $ciError" }
-  # Upsert by name. Repo-level rulesets only (org rulesets are not editable here).
-  $list = Invoke-Gh GET "repos/$Repo/rulesets?includes_parents=false&per_page=100"
-  $found = @(@($list) | Where-Object { $_.name -eq $ruleset.name })
-  if ($found.Count -gt 1) { throw "More than one ruleset named '$($ruleset.name)' (ids: $($found.id -join ', ')). Delete the extras in Settings > Rules." }
-  if ($found.Count -eq 1) {
-    Invoke-Gh PUT "repos/$Repo/rulesets/$($found[0].id)" $ruleset | Out-Null
-    "updated id $($found[0].id)"
-  } else {
-    $new = Invoke-Gh POST "repos/$Repo/rulesets" $ruleset
-    "created id $($new.id)"
-  }
+  Set-Ruleset $mainRuleset
 }
 
 $ciRow = "Required check: $ciContext (CI)"
@@ -248,6 +278,13 @@ switch ($ciState) {
       Detail = "add ci.yml first: $ciPath has no job named '$ciContext'; not requiring a check that would never report" }) }
   default  { $results.Add([pscustomobject]@{ Setting = $ciRow; Result = 'FAILED'; Detail = "lookup error: $ciError" }) }
 }
+
+# --- Setting 9: release tags (REQ-ADM-02) ------------------------------------
+# Bypass = RepositoryRole actor_id 5 (Admin). GitHub does not document the
+# role ids (community-established: 2 maintain, 4 write, 5 admin), so the
+# read-back in Set-Ruleset confirms what GitHub stored. Check the bypass list
+# under Settings > Rules > protect-release-tags shows "Repository admin".
+Step 'Ruleset protect-release-tags (v*)' { Set-Ruleset $tagRuleset }
 
 $results | Format-Table -AutoSize -Wrap
 $failed = @($results | Where-Object { $_.Result -eq 'FAILED' })
