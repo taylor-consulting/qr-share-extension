@@ -49,6 +49,7 @@ threshold**. Three layers, cheapest first:
 | E-SUP-01 | security-boundary: Pinned supply chain | `vendor.test.js` hash tests | both SHA-256 match |
 | E-SUP-02 | security-boundary: Pinned supply chain | "…mechanical derivation of the unmodified upstream TS" | byte-identical (skips only on a different Node release) |
 | E-SUP-03 | security-boundary: Pinned supply chain | "vendored code contains no network or dynamic-code primitives" | 0 findings |
+| E-EOL-01 | security-boundary: Pinned supply chain | `eol.test.js` ".gitattributes pins LF…", "no checked-out text file contains CR" | rules present; 0 text files with CR (any OS, any `core.autocrlf`) |
 | E-SEC-09 | url-warnings / security-boundary | `static-security.test.js` "HTML: no-referrer…", "warnings are rendered on both pages" | referrer meta on both pages; no `id`/`name` = `qrcodegen`; risk list wired on both pages |
 | E-ERR-01 | security-boundary: Unexpected error | "UI entry points have a last-resort error handler…" | both entry points route failures to `showError(UNEXPECTED_ERROR_MESSAGE)` |
 

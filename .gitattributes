@@ -1,0 +1,12 @@
+# Line endings are part of the bytes we hash, pin and ship (REQ-SEC-04,
+# REQ-REL-03). Store LF in the repo and check out LF everywhere, whatever the
+# local core.autocrlf says. A setting that lives in each clone cannot be
+# reviewed. A rule in the repo can.
+* text=auto eol=lf
+
+# Third-party bytes are pinned by SHA-256 in vendor.json; never convert them.
+vendor/** -text
+
+# Binary assets.
+*.png binary
+*.zip binary
