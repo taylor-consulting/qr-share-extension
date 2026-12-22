@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to this project are documented here. Format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Project URL: https://github.com/taylor-consulting/qr-share-extension (LICENSE, README, package.json).
+- Upstream watch for the vendored Nayuki library: `vendor/vendor.json`,
+  `scripts/check-vendor-upstream.mjs`, a weekly detect-only workflow that opens
+  one tracking issue, and Dependabot for GitHub Actions. Review log started
+  2026-12-22: staying on v1.8.0 (no newer tag; the untagged commits since then
+  are not bug fixes).
+- Direct links to the upstream repo, tag, commit and exact file in "Third-party notices".
+
+### Changed
+- Copyright holder is now Joel Taylor, Taylor Consulting, LLC.
+
+## [1.1.0] — 2026-12-21
+
+Result of the framework-mapped self-review in `docs/SECURITY_REVIEW.md`.
+
+### Added
+- Advisory warnings in the popup and Present toolbar (hidden in full screen)
+  for secret-looking query/fragment parameters (names only, never values),
+  plain `http:` links, and loopback/private/intranet hosts
+  (REQ-URL-06..08; SR-01, SR-02).
+- `docs/SECURITY_REVIEW.md`; remediation targets in `SECURITY.md`.
+
+### Security
+- Raw URL input capped at 4096 characters before parsing (REQ-URL-09, SR-04).
+- Last-resort error handlers in popup and Present show a generic message
+  with no URL or exception text (REQ-ERR-01, SR-06).
+- Present view re-runs validation on `hashchange` (SR-03).
+- `<meta name="referrer" content="no-referrer">` on extension pages.
+- Static test against DOM clobbering of the `qrcodegen` global (SR-10).
+
+## [1.0.0] — 2026-12-21
+
+### Added
+- Toolbar popup showing a QR code of the current tab URL, with punycode
+  hostname and full URL.
+- *Copy QR image* (≥ 1024 px PNG with 4-module quiet zone) via the Async
+  Clipboard API; *Download PNG* fallback.
+- *Present* full-window view with full-screen toggle (F) for projecting.
+- Keyboard shortcut Alt+Shift+Q (`_execute_action`).
+- URL policy: http/https only, ≤ 300 characters, no embedded credentials.
+- Vendored Project Nayuki QR Code generator v1.8.0 (hash-pinned).
+- Zero-dependency `node:test` suite, reproducible packager, optional
+  Chromium E2E harness.
+- SPEC (Outcome → EARS → traceability), Gherkin features, EVALS,
+  ARCHITECTURE (ADRs), THREAT_MODEL, SECURITY and PRIVACY docs.
+
+### Security
+- Permissions limited to `activeTab`; no background, content scripts, host
+  permissions or network access; strict CSP.

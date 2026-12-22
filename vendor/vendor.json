@@ -1,0 +1,20 @@
+{
+  "$comment": "Single machine-readable record of the vendored component. Read by scripts/check-vendor-upstream.mjs and asserted by test/vendor.test.js. Human-readable copy: vendor/README.md.",
+  "name": "Project Nayuki QR Code generator library",
+  "license": "MIT",
+  "repository": "nayuki/QR-Code-generator",
+  "upstreamFile": "typescript-javascript/qrcodegen.ts",
+  "pinned": {
+    "tag": "v1.8.0",
+    "commit": "720f62bddb7226106071d4728c292cb1df519ceb"
+  },
+  "reviewed": {
+    "upstreamCommit": "9a217d443937f60cc56c1458c39a211d7f2d3af5",
+    "date": "2026-12-22",
+    "decision": "Stay on v1.8.0. The 7 untagged commits touching qrcodegen.ts since v1.8.0 are refactors, added type annotations, a String.substr->substring change and a doc typo; none is a bug or security fix."
+  },
+  "files": {
+    "vendor/qrcodegen.ts": "c4749095a91bf9696e3a303998b9905e467094f53041e64393e65e6d887737fd",
+    "vendor/qrcodegen.js": "498289263bdb0eed84918bf1a03f29e51ee06510a6f7b8609324ff1827dc4664"
+  }
+}

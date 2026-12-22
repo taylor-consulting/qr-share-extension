@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>QR Share</title>
+  <link rel="stylesheet" href="../ui/common.css">
+  <link rel="stylesheet" href="popup.css">
+  <!-- Vendored, hash-pinned QR library (classic script, defines `qrcodegen`). -->
+  <script src="../vendor/qrcodegen.js" defer></script>
+  <!-- All logic is in external files: the CSP forbids inline script. -->
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <main class="popup">
+    <h1 class="visually-hidden">QR Share</h1>
+
+    <section id="qr-section" class="qr-section" hidden>
+      <canvas id="qr-canvas" class="qr-canvas" role="img" aria-label="QR code for the current page"></canvas>
+      <p class="host" id="qr-host"></p>
+      <p class="url" id="qr-url"></p>
+      <ul id="risks" class="risks" role="alert" hidden></ul>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="actions" id="actions">
+      <button type="button" id="btn-copy" class="primary" disabled>Copy QR image</button>
+      <button type="button" id="btn-download" disabled>Download PNG</button>
+      <button type="button" id="btn-present" disabled
+              aria-describedby="present-hint">Present</button>
+    </div>
+    <p id="present-hint" class="hint" hidden>Present opens a large QR in a new tab for projecting.</p>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
