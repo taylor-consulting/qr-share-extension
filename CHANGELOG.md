@@ -7,6 +7,13 @@ All notable changes to this project are documented here. Format follows
 ## [Unreleased]
 
 ### Added
+- Release tracking: GitHub Releases are the single download place
+  (`/releases/latest`). `.github/workflows/release.yml` publishes on a
+  `vX.Y.Z` tag: tests (no skips), tag = manifest = package.json = CHANGELOG
+  check, commit-on-main check, reproducible zips, `SHA256SUMS`, build-provenance
+  attestation. README "Download" section, `docs/RELEASING.md`,
+  `scripts/release-check.mjs` (OD-5, REQ-REL-01..05, E-REL-01..05,
+  `features/release.feature`).
 - Project URL: https://github.com/taylor-consulting/qr-share-extension (LICENSE, README, package.json).
 - Upstream watch for the vendored Nayuki library: `vendor/vendor.json`,
   `scripts/check-vendor-upstream.mjs`, a weekly detect-only workflow that opens

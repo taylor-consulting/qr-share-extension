@@ -80,6 +80,24 @@ Firefox static check: `npx web-ext lint` on the packaged files (2026-12-21) —
 a v1 target, desktop Firefox 140 supports it). No automated Firefox runtime
 test exists yet — covered by the manual checklist.
 
+## 2b. Release distribution
+
+Scenarios in `features/release.feature`; requirements REQ-REL-01..05
+(SPEC.md §2a); procedure in [RELEASING.md](RELEASING.md). E-REL-01/02 are
+automated in `node --test`; E-REL-03..05 run once per release against GitHub.
+
+| Eval | Scenario | Check | Threshold |
+|---|---|---|---|
+| E-REL-01 | Version mismatch blocks the release | `release.test.js` "E-REL-01: …" (tag pattern, CHANGELOG extraction, consistency) | 3 rules pass: 3/3 valid tags accepted, 18/18 malformed or injection-shaped tags rejected; mismatches each reported; all errors reported at once |
+| E-REL-02 | Version mismatch / Tag not on main / Failing or skipped tests | `release.test.js` "E-REL-02: …": HEAD passes the dry-run check; if `.github/workflows/release.yml` is present, it has `permissions: {}`, no `pull_request_target`, every `uses:` is `actions/*@<40-hex SHA>`, and untrusted `github.*` values appear only as env assignments | 0 findings. Plus one dry run (Actions → Release → Run workflow): `build` green, `release` skipped |
+| E-REL-03 | Publish a release from a version tag / Never published twice | After pushing `vX.Y.Z`: `gh release view vX.Y.Z --json assets,isDraft,body` | not a draft; exactly 3 assets (`qr-share-chromium.zip`, `qr-share-firefox.zip`, `SHA256SUMS`); body starts with the CHANGELOG section; re-running the workflow fails at "already exists" |
+| E-REL-04 | A download can be verified | `sha256sum --check SHA256SUMS`; `gh attestation verify <zip> --repo taylor-consulting/qr-share-extension` for both zips; rebuild the tag with `node scripts/package.mjs` | all OK; attestation signer workflow is `release.yml` at the tag; rebuilt hashes equal `SHA256SUMS` |
+| E-REL-05 | Publish a release from a version tag | Open `/releases/latest` signed out; install both zips per README → Download | page shows the new version; Chrome/Edge/Dia load unpacked and Firefox loads it as a temporary add-on, with no errors |
+
+**Latest result (2026-12-22, Node 22.23.4):** E-REL-01/02 automated tests pass
+(5/5, full suite 69/69, 0 skipped). E-REL-03..05: not yet run, because
+`release.yml` is not on `main` yet.
+
 ## 3. Manual checklist (per release)
 
 Run in **each** of: Chrome, Microsoft Edge, Dia, Firefox (≥ 140). Record ✅/❌,
