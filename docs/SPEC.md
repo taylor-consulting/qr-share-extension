@@ -22,6 +22,7 @@ to requirements, every eval to a scenario.
 | **OD-2** Slide embedding speed | Image lands in the slide with minimal steps | (a) Actions from page to pasted image; (b) click→clipboard time; (c) image quality | (a) 3 actions: toolbar click → *Copy QR image* → Ctrl/⌘+V; (b) ≤ 1 s; (c) PNG ≥ 1024 px, integer module scale, 4-module quiet zone, decodes when shrunk to 3 cm on a slide |
 | **OD-3** Trust & security | Nothing leaves the device; minimum privilege | (a) Network requests made by the extension; (b) permissions; (c) install-time warnings; (d) third-party code | (a) 0; (b) `activeTab` only; (c) none in Chrome/Edge; (d) 1 vendored, hash-pinned MIT file |
 | **OD-4** Reach | Same package works in the user's browsers | Manual checklist pass rate | 100 % on Chrome, Edge, Dia (current stable) and Firefox ≥ 140 |
+| **OD-5** Trusted distribution | Users get the extension from one place and can check that it is the reviewed code | (a) Download locations; (b) published zips with checksum + provenance; (c) release versions that disagree with manifest/CHANGELOG | (a) 1: GitHub Releases `/releases/latest`; (b) 100 % of workflow-built releases; (c) 0 |
 
 ### Non-goals (v1)
 
@@ -40,6 +41,29 @@ custom colours/logos, link shortening, analytics. See ARCHITECTURE.md ADR-002.
 | Colours | `#000` on `#fff` | Maximum contrast; what decoders are tuned for. |
 | Export size | ≥ 1024 px, integer px/module (1024–1068 px) | Crisp on 4K slides, no resampling blur. |
 | Shortcut | Alt+Shift+Q (`_execute_action`) | Opens the popup; no extra permission. User can rebind. |
+
+## 2a. Release distribution (REQ-REL)
+
+These requirements govern how the extension reaches users, not what it does,
+so they sit apart from the product requirements in §3. The subject is the
+release workflow (`.github/workflows/release.yml`); procedure:
+[RELEASING.md](RELEASING.md).
+
+| ID | Requirement | Pattern | Driver |
+|---|---|---|---|
+| REQ-REL-01 | When a tag `vMAJOR.MINOR.PATCH` is pushed, the release workflow shall publish a GitHub Release for that tag with `qr-share-chromium.zip`, `qr-share-firefox.zip` and `SHA256SUMS` attached and with notes taken from the matching CHANGELOG section. | Event | OD-5 |
+| REQ-REL-02 | If the tag is not strict `vMAJOR.MINOR.PATCH`, differs from the `manifest.json` or `package.json` version, lacks a non-empty CHANGELOG section, or points at a commit that is not on `main`, then the release workflow shall fail without publishing. | Unwanted | OD-5 |
+| REQ-REL-03 | If any test fails or is skipped, or two package builds of the tagged commit are not byte-identical, then the release workflow shall fail without publishing. | Unwanted | OD-5, OD-3 |
+| REQ-REL-04 | The release workflow shall create a signed build-provenance attestation for each published zip and shall publish only zips whose SHA-256 equals the tested build's. | Ubiquitous | OD-5, OD-3 |
+| REQ-REL-05 | The release workflow shall run repository code only in a job with read-only repository access, shall use only GitHub-owned actions pinned by full commit SHA, and shall never overwrite an existing release. | Ubiquitous | OD-3, OD-5 |
+
+| Requirement | Scenario(s) (`features/release.feature`) | Eval(s) (`docs/EVALS.md` §2b) | Implementation |
+|---|---|---|---|
+| REQ-REL-01 | *Publish a release from a version tag* | E-REL-03, E-REL-05 | `release.yml` job `release` |
+| REQ-REL-02 | *Version mismatch blocks the release*, *Tag not on main blocks the release* | E-REL-01, E-REL-02 | `scripts/release-check.mjs`, `release.yml` job `build` |
+| REQ-REL-03 | *Failing or skipped tests block the release* | E-REL-02 | `release.yml` job `build` |
+| REQ-REL-04 | *A download can be verified* | E-REL-04 | `release.yml` (SHA256SUMS, `actions/attest-build-provenance`) |
+| REQ-REL-05 | *Publish a release from a version tag*, *A version is never published twice* | E-REL-02, E-REL-03 | `release.yml` permissions, pins, existing-release check |
 
 ## 3. EARS requirements
 
