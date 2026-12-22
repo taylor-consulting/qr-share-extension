@@ -1,0 +1,49 @@
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.toolbar .status { font-size: 14px; color: var(--muted); }
+
+/* In full screen, show only the code and the address — nothing to distract the room. */
+:fullscreen .toolbar { display: none; }
+
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 2vmin;
+  min-height: 0;
+}
+
+/* Hostname large enough to read from the back of the room, so people can
+   check WHERE the code leads before they scan (anti-phishing, REQ-UI-03). */
+.host {
+  margin: 0.4em 0 0;
+  font-size: clamp(20px, 4.5vmin, 64px);
+  font-weight: 700;
+  word-break: break-all;
+  text-align: center;
+}
+.url {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: clamp(12px, 1.8vmin, 24px);
+  color: var(--muted);
+  word-break: break-all;
+  text-align: center;
+  max-width: 90vw;
+}
+.error { max-width: 40em; font-size: 18px; }
+
+/* Warnings take a full row in the toolbar; the toolbar (and so they) hide in full screen. */
+.toolbar { flex-wrap: wrap; }
+.toolbar .risks { flex-basis: 100%; margin: 0; }
