@@ -149,6 +149,24 @@ npx web-ext lint                              # Mozilla's linter (downloads web-
 python3 scripts/e2e/chromium_e2e.py /path/to/chrome   # real-browser E2E (see docs/EVALS.md)
 ```
 
+## Continuous integration (merge gate)
+
+Every pull request into `main`, and every push to `main`, runs the
+`test` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+1. `node --test` on Node 22.23 (the whole suite; **any skipped test fails the job**).
+2. `node scripts/package.mjs` twice; the second build must match the first byte for byte.
+
+The `protect-main` ruleset requires the `test` check (from GitHub Actions only)
+before a PR can merge; nobody can bypass it, admins included. The workflow has
+read-only permissions, uses `pull_request` (never `pull_request_target`), pins
+GitHub-owned actions by commit SHA, and installs nothing from npm.
+Traceability: REQ-CI-01/02 in [docs/SPEC.md](docs/SPEC.md), E-CI-01..03 in
+[docs/EVALS.md](docs/EVALS.md), [features/ci-gate.feature](features/ci-gate.feature).
+
+> The job name `test` is the required check's identity. Renaming the job
+> without updating the ruleset blocks every merge.
+
 ## Packaging
 
 ```bash

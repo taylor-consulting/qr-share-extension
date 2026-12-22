@@ -104,6 +104,8 @@ Patterns: *Ubiquitous* ("The extension shall…"), *Event-driven* ("When…"),
 | REQ-SEC-06 | When the Present view loads, the extension shall re-validate its URL with the same URL policy before rendering. | Event | OD-3 |
 | REQ-SEC-07 | The extension shall not use inline scripts, `eval`-like constructs or HTML-string DOM sinks, and shall enforce this with a Content Security Policy of `script-src 'self'; object-src 'none'` or stricter. | Ubiquitous | OD-3 |
 | REQ-X-01 | The extension shall run from one unmodified package in Chrome, Edge, Dia and Firefox ≥ 140. | Ubiquitous | OD-4 |
+| REQ-CI-01 | When a pull request targets `main`, the repository shall block merge until the CI job `test` succeeds. | Event | OD-3 |
+| REQ-CI-02 | If any automated test is skipped or the package build is not byte-for-byte reproducible, then the `test` job shall fail. | Unwanted | OD-3 |
 
 ## 4. Traceability
 
@@ -139,3 +141,5 @@ Patterns: *Ubiquitous* ("The extension shall…"), *Event-driven* ("When…"),
 | REQ-SEC-06 | rejected-urls: *Tampered Present link* | E-E2E-04 | `present/present.js` |
 | REQ-SEC-07 | security-boundary: *No injectable code paths* | E-SEC-04, E-SEC-05, E-SEC-08 | `manifest.json`, HTML/JS |
 | REQ-X-01 | (all scenarios, per browser) | M-05 | `manifest.json`, `src/browser-api.js` |
+| REQ-CI-01 | ci-gate: *Pull request into main is gated* | E-CI-01, E-CI-02 | `.github/workflows/ci.yml`, ruleset `protect-main` (`Set-RepoSecurity.ps1`) |
+| REQ-CI-02 | ci-gate: *Skipped test or irreproducible package fails the gate* | E-CI-03 | `.github/workflows/ci.yml` |

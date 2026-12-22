@@ -21,6 +21,11 @@ All notable changes to this project are documented here. Format follows
   2026-12-22: staying on v1.8.0 (no newer tag; the untagged commits since then
   are not bug fixes).
 - Direct links to the upstream repo, tag, commit and exact file in "Third-party notices".
+- CI merge gate: `.github/workflows/ci.yml` job `test` runs the full suite on
+  Node 22.23 (fails on any skipped test) and checks that the package build is
+  reproducible, on every PR into `main` and every push to `main`. The
+  `protect-main` ruleset requires it (REQ-CI-01/02, E-CI-01..03,
+  `features/ci-gate.feature`).
 
 ### Changed
 - Copyright holder is now Joel Taylor, Taylor Consulting, LLC.
