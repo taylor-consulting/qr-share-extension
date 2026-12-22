@@ -6,6 +6,13 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+- Windows clones with `core.autocrlf=true` checked out the vendored
+  qrcodegen files with CRLF, so their pinned SHA-256 tests failed. Added
+  `.gitattributes` (`* text=auto eol=lf`, `vendor/** -text`, PNG/zip binary)
+  and E-EOL-01 (`test/eol.test.js`), which names CRLF as the cause before a
+  hash mismatch can. No shipped bytes change.
+
 ### Added
 - Release tracking: GitHub Releases are the single download place
   (`/releases/latest`). `.github/workflows/release.yml` publishes on a

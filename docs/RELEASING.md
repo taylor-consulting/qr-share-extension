@@ -63,6 +63,7 @@ anyone's laptop. Traceability: OD-5, REQ-REL-01..05 ([SPEC.md](SPEC.md) §2a),
 | `CHANGELOG.md has no non-empty "## [X.Y.Z]" section` | Add the section in a PR, then re-tag as above. |
 | `Commit … is not on main` | The tag points at a branch commit. Delete it and tag the merge commit on `main`. |
 | `A release for vX.Y.Z already exists` | By design. Bump to the next patch version. (If the existing one is a hand-made **draft**, delete the draft first, then re-run the failed workflow.) |
+| Locally, `vendor/qrcodegen/*` "matches its pinned SHA-256" fails, or E-EOL-01 reports CRLF | Your Windows checkout converted LF to CRLF (`core.autocrlf=true`). `.gitattributes` prevents this for new checkouts. For an existing clone: commit or stash your edits, delete the listed files, run `git checkout -- .`. Never re-pin the hashes to the CRLF values. |
 
 ## Repository settings (admin)
 
