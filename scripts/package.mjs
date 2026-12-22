@@ -30,8 +30,8 @@ export const SHIPPED = [
   'present',
   'src',
   'ui',
-  'vendor/qrcodegen.js',
-  'vendor/LICENSE-qrcodegen.txt',
+  'vendor/qrcodegen/qrcodegen.js',
+  'vendor/qrcodegen/LICENSE',
 ];
 
 export function listFiles() {

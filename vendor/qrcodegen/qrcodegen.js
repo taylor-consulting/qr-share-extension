@@ -1,7 +1,7 @@
 // GENERATED FILE - DO NOT EDIT.
-// Mechanical derivation of vendor/qrcodegen.ts (Project Nayuki QR Code generator
+// Mechanical derivation of vendor/qrcodegen/qrcodegen.ts (Project Nayuki QR Code generator
 // library v1.8.0) via Node.js module.stripTypeScriptTypes({mode:"transform"}).
-// Copyright (c) Project Nayuki. MIT License - full notice: vendor/LICENSE-qrcodegen.txt
+// Copyright (c) Project Nayuki. MIT License - full notice: vendor/qrcodegen/LICENSE
 // Regenerate/audit with: node scripts/derive-vendor-js.mjs [--check]
 "use strict";
 (function(qrcodegen) {

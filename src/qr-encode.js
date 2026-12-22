@@ -31,7 +31,7 @@ export const BOOST_ECC = true;
  *
  * @param {string} text  Normalised URL (from url-policy).
  * @param {object} [lib] The `qrcodegen` namespace. Defaults to the global defined by
- *                       vendor/qrcodegen.js; injectable for tests.
+ *                       vendor/qrcodegen/qrcodegen.js; injectable for tests.
  * @returns {{version: number, size: number, eccLevel: string, isDark: (x: number, y: number) => boolean}}
  * @throws {RangeError} if the text does not fit within MAX_VERSION.
  */
@@ -40,7 +40,7 @@ export function encodeUrl(text, lib = globalThis.qrcodegen) {
     throw new TypeError('encodeUrl expects a non-empty string');
   }
   if (!lib || !lib.QrCode || !lib.QrSegment) {
-    throw new Error('QR library not loaded (vendor/qrcodegen.js)');
+    throw new Error('QR library not loaded (vendor/qrcodegen/qrcodegen.js)');
   }
   const { QrCode, QrSegment } = lib;
   const segments = QrSegment.makeSegments(text);

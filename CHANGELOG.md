@@ -17,6 +17,12 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 - Copyright holder is now Joel Taylor, Taylor Consulting, LLC.
+- `vendor/` is now one folder per component: Nayuki moved to `vendor/qrcodegen/`
+  (`qrcodegen.ts`, `qrcodegen.js`, `LICENSE`, `vendor.json`, `README.md`).
+  `vendor/README.md` is now the vendoring policy and inventory. Tests enforce the
+  layout, and the upstream checker covers every component. The hash of
+  `qrcodegen.js` changed only because two path comments in its generated header
+  changed; the code after the header is byte-identical (re-derived and re-pinned).
 
 ## [1.1.0] — 2026-12-21
 

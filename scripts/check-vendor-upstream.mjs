@@ -10,23 +10,33 @@
 // - Least privilege: read-only GETs to one hard-coded host (api.github.com).
 //   Nothing downloaded is executed or written to disk. An optional GITHUB_TOKEN
 //   is used only to raise the API rate limit.
-// - Single source of truth: vendor/vendor.json (asserted by test/vendor.test.js).
+// - Single source of truth: vendor/<component>/vendor.json, one per component
+//   (layout and pins asserted by test/vendor.test.js). Adding a vendor needs no
+//   change here.
 //
 // Usage:  node scripts/check-vendor-upstream.mjs
-// Exit:   0 up to date · 2 newer upstream TAG · 3 untagged upstream changes to the
-//         vendored file since the last review · 1 error
+// Exit:   worst result over all components: 0 up to date · 2 newer upstream TAG ·
+//         3 untagged upstream changes to a vendored file since its last review · 1 error
 // Stdout: a Markdown report (used verbatim as the GitHub issue body by CI).
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 
 const API = 'https://api.github.com';
 const SLUG = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const SHA = /^[0-9a-f]{40}$/;
+const VENDOR = new URL('../vendor/', import.meta.url);
 
-const meta = JSON.parse(readFileSync(new URL('../vendor/vendor.json', import.meta.url), 'utf8'));
-const { repository, upstreamFile, pinned, reviewed } = meta;
-if (!SLUG.test(repository) || !SHA.test(pinned.commit) || !SHA.test(reviewed.upstreamCommit)) {
-  throw new Error('vendor/vendor.json: malformed repository or commit');
+function loadComponents() {
+  return readdirSync(VENDOR)
+    .filter((c) => c !== 'README.md' && statSync(new URL(c, VENDOR)).isDirectory())
+    .sort()
+    .map((c) => {
+      const meta = JSON.parse(readFileSync(new URL(`${c}/vendor.json`, VENDOR), 'utf8'));
+      if (!SLUG.test(meta.repository) || !SHA.test(meta.pinned.commit) || !SHA.test(meta.reviewed.upstreamCommit)) {
+        throw new Error(`vendor/${c}/vendor.json: malformed repository or commit`);
+      }
+      return { dir: c, ...meta };
+    });
 }
 
 async function gh(path) {
@@ -48,7 +58,8 @@ const newer = (a, b) => { // is tag a > tag b ?
 // defuse @mentions / Markdown links so upstream text cannot ping or phish.
 const clean = (s) => s.split('\n')[0].slice(0, 120).replace(/@/g, '@\u200b').replace(/[[\]<>]/g, '');
 
-async function main() {
+async function checkComponent(meta) {
+  const { repository, upstreamFile, pinned, reviewed } = meta;
   const repoInfo = await gh(`/repos/${repository}`);
   const tags = await gh(`/repos/${repository}/tags?per_page=100`);
   const newerTags = tags.map((t) => t.name).filter((n) => newer(n, pinned.tag))
@@ -66,7 +77,7 @@ async function main() {
 
   const base = `https://github.com/${repository}`;
   const lines = [
-    `## Vendored dependency check: ${meta.name}`,
+    `## \`vendor/${meta.dir}/\`: ${meta.name}`,
     '',
     `- Pinned: \`${pinned.tag}\` ([${pinned.commit.slice(0, 10)}](${base}/commit/${pinned.commit}))`,
     `- Last reviewed upstream commit: [${reviewed.upstreamCommit.slice(0, 10)}](${base}/commit/${reviewed.upstreamCommit}) on ${reviewed.date}`,
@@ -85,10 +96,17 @@ async function main() {
     lines.push('');
   }
   if (!newerTags.length && !unreviewed.length) lines.push('Up to date: no newer tag and no unreviewed changes to the vendored file.');
-  else lines.push('Next step: follow "Updating (maintainers)" in vendor/README.md. Either update the pin, or record the review in vendor/vendor.json (`reviewed`).');
+  else lines.push(`Next step: follow "Updating (maintainers)" in vendor/${meta.dir}/README.md. Either update the pin, or record the review in vendor/${meta.dir}/vendor.json (\`reviewed\`).`);
 
-  console.log(lines.join('\n'));
-  return newerTags.length ? 2 : unreviewed.length ? 3 : 0;
+  return { report: lines.join('\n'), code: newerTags.length ? 2 : unreviewed.length ? 3 : 0 };
+}
+
+async function main() {
+  const results = [];
+  for (const meta of loadComponents()) results.push(await checkComponent(meta)); // sequential: gentle on rate limits
+  console.log(['# Vendored dependency check', ...results.map((r) => r.report)].join('\n\n'));
+  const codes = results.map((r) => r.code); // a new tag (2) outranks untagged changes (3)
+  return codes.includes(2) ? 2 : codes.includes(3) ? 3 : 0;
 }
 
 main().then((code) => process.exit(code), (err) => { console.error(String(err.message || err)); process.exit(1); });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Derives vendor/qrcodegen.js from the UNMODIFIED upstream vendor/qrcodegen.ts.
+// Derives vendor/qrcodegen/qrcodegen.js from the UNMODIFIED upstream vendor/qrcodegen/qrcodegen.ts.
 //
 // Why this exists: Project Nayuki ships only TypeScript since v1.7. Instead of
 // pulling in the TypeScript compiler (a large npm supply chain), we use the
@@ -8,11 +8,11 @@
 // type annotations and lowers `namespace` blocks; it does not change logic.
 //
 // Usage:
-//   node scripts/derive-vendor-js.mjs           # rewrite vendor/qrcodegen.js
+//   node scripts/derive-vendor-js.mjs           # rewrite vendor/qrcodegen/qrcodegen.js
 //   node scripts/derive-vendor-js.mjs --check   # exit 1 if output would differ
 //
-// The committed vendor/qrcodegen.js is the runtime artifact and is hash-pinned
-// in vendor/README.md and test/vendor.test.js. This script lets anyone audit
+// The committed vendor/qrcodegen/qrcodegen.js is the runtime artifact and is hash-pinned
+// in vendor/qrcodegen/README.md, vendor/qrcodegen/vendor.json and test/vendor.test.js. This script lets anyone audit
 // that the artifact really is a mechanical derivation of the upstream file.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -21,14 +21,14 @@ import { dirname, join } from 'node:path';
 import * as nodeModule from 'node:module';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tsPath = join(root, 'vendor', 'qrcodegen.ts');
-const jsPath = join(root, 'vendor', 'qrcodegen.js');
+const tsPath = join(root, 'vendor', 'qrcodegen', 'qrcodegen.ts');
+const jsPath = join(root, 'vendor', 'qrcodegen', 'qrcodegen.js');
 
 export const HEADER =
   '// GENERATED FILE - DO NOT EDIT.\n' +
-  '// Mechanical derivation of vendor/qrcodegen.ts (Project Nayuki QR Code generator\n' +
+  '// Mechanical derivation of vendor/qrcodegen/qrcodegen.ts (Project Nayuki QR Code generator\n' +
   '// library v1.8.0) via Node.js module.stripTypeScriptTypes({mode:"transform"}).\n' +
-  '// Copyright (c) Project Nayuki. MIT License - full notice: vendor/LICENSE-qrcodegen.txt\n' +
+  '// Copyright (c) Project Nayuki. MIT License - full notice: vendor/qrcodegen/LICENSE\n' +
   '// Regenerate/audit with: node scripts/derive-vendor-js.mjs [--check]\n';
 
 export function derive() {
@@ -45,12 +45,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.argv.includes('--check')) {
     const current = readFileSync(jsPath, 'utf8');
     if (current !== out) {
-      console.error('vendor/qrcodegen.js does NOT match the derivation from vendor/qrcodegen.ts');
+      console.error('vendor/qrcodegen/qrcodegen.js does NOT match the derivation from vendor/qrcodegen/qrcodegen.ts');
       process.exit(1);
     }
-    console.log('vendor/qrcodegen.js matches the derivation from vendor/qrcodegen.ts');
+    console.log('vendor/qrcodegen/qrcodegen.js matches the derivation from vendor/qrcodegen/qrcodegen.ts');
   } else {
     writeFileSync(jsPath, out);
-    console.log('wrote vendor/qrcodegen.js');
+    console.log('wrote vendor/qrcodegen/qrcodegen.js');
   }
 }

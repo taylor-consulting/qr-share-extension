@@ -1,6 +1,6 @@
 QR Code generator library (TypeScript) — Project Nayuki, v1.8.0
 https://www.nayuki.io/page/qr-code-generator-library
-Applies to vendor/qrcodegen.ts and its derivation vendor/qrcodegen.js.
+Applies to vendor/qrcodegen/qrcodegen.ts and its derivation vendor/qrcodegen/qrcodegen.js.
 
 Copyright (c) Project Nayuki. (MIT License)
 https://www.nayuki.io/page/qr-code-generator-library

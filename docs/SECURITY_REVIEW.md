@@ -50,11 +50,11 @@ All Medium and Low findings are fixed. Info items are Fixed, Accepted or Recomme
 **In scope (runtime, shipped in the zip; 24 files):**
 * `manifest.json`;
 * `popup/*`, `present/*`, `src/*`, `ui/*`;
-* `vendor/qrcodegen.js`, `vendor/LICENSE-qrcodegen.txt`;
+* `vendor/qrcodegen/qrcodegen.js`, `vendor/qrcodegen/LICENSE`;
 * `icons/*`, `LICENSE`.
 
 **In scope (non-shipped):**
-* `vendor/qrcodegen.ts` (the audit source) and the derivation script;
+* `vendor/qrcodegen/qrcodegen.ts` (the audit source) and the derivation script;
 * `scripts/package.mjs` (packaging allow-list);
 * `scripts/e2e/` and the `test/` suite.
 
@@ -121,7 +121,7 @@ Impact on the standard 3×3 matrix, where each factor is Low, Medium or High.
 | **SR-10** | Possible DOM clobbering of the `qrcodegen` global (classic script) | Low × Low → **Info** | ASVS 3.2.3; Client-Side C2 | **Fixed** (guard) — no element `id`/`name` = `qrcodegen`, test-enforced (E-SEC-09); `qr-encode.js` already validates `lib.QrCode` |
 | **SR-11** | `web-ext lint` warning `KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION` | — → **Info** | AMO policy (data-collection disclosure) | **Accepted** — Firefox for Android is not a v1 target; desktop Firefox 140 supports `data_collection_permissions` |
 | **SR-12** | Firefox add-on ID is a placeholder (`qr-share@joel.invalid`) | — → **Info** | AMO submission; Scorecard n/a | **Recommendation** — choose the final ID before the first AMO upload; it cannot change afterwards |
-| **SR-13** | `vendor/qrcodegen.js` is generated (type-stripped) from TypeScript; AMO reviewers may ask for source and build steps | — → **Info** | AMO source-code submission policy; ASVS 15.2.4 | **Recommendation** — with the AMO upload, attach `vendor/qrcodegen.ts` and `scripts/derive-vendor-js.mjs` with the one-line rebuild command from `vendor/README.md` |
+| **SR-13** | `vendor/qrcodegen/qrcodegen.js` is generated (type-stripped) from TypeScript; AMO reviewers may ask for source and build steps | — → **Info** | AMO source-code submission policy; ASVS 15.2.4 | **Recommendation** — with the AMO upload, attach `vendor/qrcodegen/qrcodegen.ts` and `scripts/derive-vendor-js.mjs` with the one-line rebuild command from `vendor/README.md` |
 | **SR-14** | No machine-readable SBOM; inventory exists in prose (`vendor/README.md`) | — → **Info** | ASVS 15.1.2; SCVS V1; Top 10:2025 A03 | **Recommendation** — generate a CycloneDX/SPDX file per release once CI exists. The inventory today is one component, with URL, tag, commit, hashes and license |
 | **SR-15** | Repository hygiene controls not yet in place (no GitHub repo yet) | — → **Info** | OpenSSF Scorecard checks; Top 10:2025 A03, A08 | **Recommendation** — see §7 |
 

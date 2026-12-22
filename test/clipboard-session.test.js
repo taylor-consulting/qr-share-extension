@@ -7,7 +7,7 @@ import { createQrSession, Messages } from '../src/qr-session.js';
 import { REASON_MESSAGES } from '../src/url-policy.js';
 import { loadQrcodegen } from './helpers/load-qrcodegen.js';
 
-globalThis.qrcodegen = loadQrcodegen(); // what <script src="vendor/qrcodegen.js"> does in the page
+globalThis.qrcodegen = loadQrcodegen(); // what <script src="vendor/qrcodegen/qrcodegen.js"> does in the page
 
 const pngBlob = { type: 'image/png', size: 1234 };
 

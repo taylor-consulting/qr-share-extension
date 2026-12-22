@@ -16,7 +16,7 @@ flowchart LR
     session[src/qr-session.js<br/>validate → encode → PNG]
     policy[src/url-policy.js<br/>pure allow-list + length cap]
     encode[src/qr-encode.js<br/>adapter, max version 13]
-    vendor[(vendor/qrcodegen.js<br/>pinned, MIT)]
+    vendor[(vendor/qrcodegen/qrcodegen.js<br/>pinned, MIT)]
     render[src/qr-render.js<br/>matrix → canvas/PNG]
     clip[src/clipboard.js]
     dl[src/download.js]
@@ -121,7 +121,7 @@ would send every URL the user shares to a third party, need network
 permissions/CSP holes, and fail offline. *Rejected:* npm packages — transitive
 dependencies and a bundler. *Chosen:* Project Nayuki's library (MIT, no
 dependencies, widely reviewed, deterministic), vendored and hash-pinned; see
-`vendor/README.md` for why a Node-derived `.js` sits beside the unmodified `.ts`.
+`vendor/qrcodegen/README.md` for why a Node-derived `.js` sits beside the unmodified `.ts`.
 
 ### ADR-006 Error correction M (+boost), 300-character cap, version ≤ 13 — **Accepted**
 Higher ECC levels make the code *denser*, which makes each module *smaller* on

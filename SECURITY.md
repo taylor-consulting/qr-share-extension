@@ -31,7 +31,7 @@ Methodology:
 week (`.github/workflows/vendor-upstream-check.yml` opens a tracking issue when
 upstream changes), reviewed by a human at least every 6 months and whenever
 upstream tags a release or publishes an advisory; updates
-follow `vendor/README.md` (tagged commit, diff review, re-derive, re-pin hashes,
+follow the component's `vendor/<component>/README.md` (tagged commit, diff review, re-derive, re-pin hashes,
 golden fixtures). A component inventory is in `vendor/README.md`.
 
 ## Security design commitments
