@@ -17,6 +17,8 @@ pasting a crisp QR image into your slides.
 Works in **Chrome, Microsoft Edge, Dia and Firefox (140+)** from one Manifest V3
 codebase.
 
+Source: https://github.com/j031/qr-share-extension
+
 ## Privacy — nothing leaves your device
 
 QR codes are generated **locally** by a vendored copy of Project Nayuki's
@@ -163,6 +165,9 @@ QR Share bundles one third-party component:
 | Component | Project Nayuki QR Code generator library, v1.8.0 |
 |---|---|
 | License | MIT — Copyright (c) Project Nayuki |
-| Source | https://github.com/nayuki/QR-Code-generator, tag `v1.8.0`, commit `720f62bddb7226106071d4728c292cb1df519ceb` |
+| Source repository | https://github.com/nayuki/QR-Code-generator (project page: https://www.nayuki.io/page/qr-code-generator-library) |
+| Pinned version | tag [`v1.8.0`](https://github.com/nayuki/QR-Code-generator/releases/tag/v1.8.0), commit [`720f62bddb7226106071d4728c292cb1df519ceb`](https://github.com/nayuki/QR-Code-generator/commit/720f62bddb7226106071d4728c292cb1df519ceb) |
+| Exact file used | https://github.com/nayuki/QR-Code-generator/blob/720f62bddb7226106071d4728c292cb1df519ceb/typescript-javascript/qrcodegen.ts |
+| Keeping current | Watched weekly by `.github/workflows/vendor-upstream-check.yml` and updated by reviewed PR. See [vendor/README.md](vendor/README.md#staying-current-with-upstream) |
 | Upstream file | `typescript-javascript/qrcodegen.ts` (vendored unmodified as `vendor/qrcodegen.ts`; the shipped `vendor/qrcodegen.js` is mechanically derived from it — see [vendor/README.md](vendor/README.md)) |
 | Full license text | [vendor/LICENSE-qrcodegen.txt](vendor/LICENSE-qrcodegen.txt), shipped inside both `qr-share-chromium.zip` and `qr-share-firefox.zip` |

@@ -4,6 +4,20 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Project URL: https://github.com/j031/qr-share-extension (LICENSE, README, package.json).
+- Upstream watch for the vendored Nayuki library: `vendor/vendor.json`,
+  `scripts/check-vendor-upstream.mjs`, a weekly detect-only workflow that opens
+  one tracking issue, and Dependabot for GitHub Actions. Review log started
+  2026-12-22: staying on v1.8.0 (no newer tag; the untagged commits since then
+  are not bug fixes).
+- Direct links to the upstream repo, tag, commit and exact file in "Third-party notices".
+
+### Changed
+- Copyright holder is now Joel Taylor, Taylor Consulting, LLC.
+
 ## [1.1.0] — 2026-12-21
 
 Result of the framework-mapped self-review in `docs/SECURITY_REVIEW.md`.

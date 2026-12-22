@@ -27,8 +27,10 @@ Methodology:
 | Medium | 90 days |
 | Low | next planned release |
 
-**Vendored library (Project Nayuki qrcodegen):** reviewed at least every 6
-months and whenever upstream tags a release or publishes an advisory; updates
+**Vendored library (Project Nayuki qrcodegen):** checked automatically every
+week (`.github/workflows/vendor-upstream-check.yml` opens a tracking issue when
+upstream changes), reviewed by a human at least every 6 months and whenever
+upstream tags a release or publishes an advisory; updates
 follow `vendor/README.md` (tagged commit, diff review, re-derive, re-pin hashes,
 golden fixtures). A component inventory is in `vendor/README.md`.
 

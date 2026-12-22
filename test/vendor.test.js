@@ -27,6 +27,16 @@ test('vendor/README.md records the same hashes and the upstream commit', () => {
   assert.ok(readme.includes('720f62bddb7226106071d4728c292cb1df519ceb'));
 });
 
+test('vendor/vendor.json (read by the upstream checker) agrees with the pins and README', () => {
+  const meta = JSON.parse(readFileSync(new URL('vendor/vendor.json', root), 'utf8'));
+  assert.deepEqual(meta.files, PINNED);
+  assert.equal(meta.repository, 'nayuki/QR-Code-generator');
+  assert.equal(meta.upstreamFile, 'typescript-javascript/qrcodegen.ts');
+  assert.match(meta.reviewed.upstreamCommit, /^[0-9a-f]{40}$/);
+  const readme = readFileSync(new URL('vendor/README.md', root), 'utf8');
+  for (const v of [meta.pinned.tag, meta.pinned.commit, meta.reviewed.upstreamCommit]) assert.ok(readme.includes(v), v);
+});
+
 test('vendor/qrcodegen.js is the mechanical derivation of the unmodified upstream TS', async (t) => {
   if (typeof nodeModule.stripTypeScriptTypes !== 'function') {
     t.skip('Node lacks module.stripTypeScriptTypes; hash pin above still applies');

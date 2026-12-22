@@ -4,12 +4,17 @@
   "private": true,
   "description": "Cross-browser (Chrome, Edge, Dia, Firefox) Manifest V3 extension: QR code for the current page. Zero runtime and zero dev dependencies.",
   "license": "MIT",
+  "author": "Joel Taylor, Taylor Consulting, LLC",
+  "homepage": "https://github.com/j031/qr-share-extension#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/j031/qr-share-extension.git" },
+  "bugs": { "url": "https://github.com/j031/qr-share-extension/issues" },
   "type": "module",
   "engines": { "node": ">=22.13" },
   "scripts": {
     "test": "node --test",
     "package": "node scripts/package.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "vendor:check": "node scripts/derive-vendor-js.mjs --check"
+    "vendor:check": "node scripts/derive-vendor-js.mjs --check",
+    "vendor:upstream": "node scripts/check-vendor-upstream.mjs"
   }
 }

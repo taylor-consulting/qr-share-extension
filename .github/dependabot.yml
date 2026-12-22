@@ -1,0 +1,10 @@
+# The extension has zero npm dependencies, so the only ecosystem to watch is
+# GitHub Actions (keeps the SHA-pinned actions/checkout current via reviewed PRs).
+# Dependabot cannot track the vendored Nayuki file; that is what
+# .github/workflows/vendor-upstream-check.yml is for.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
