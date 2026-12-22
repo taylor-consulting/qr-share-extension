@@ -54,6 +54,21 @@ threshold**. Three layers, cheapest first:
 
 **Latest result (2026-12-21, Node 22.23.4, v1.1.0):** 62 tests, 62 pass, 0 fail, 0 skipped.
 
+## 2a. Merge gate (CI)
+
+The `test` job in `.github/workflows/ci.yml` runs layer 1 on every pull request
+into `main` and every push to `main`. The `protect-main` ruleset lists `test`
+(GitHub Actions, integration id 15368) as a required status check, so a red or
+missing run blocks merge. Layer 2 (E2E) is deliberately not part of the gate:
+it needs Chrome, a display and unpinned pip packages, so it is slower and
+flakier, and a flaky required check trains people to bypass checks.
+
+| Eval | Scenario | Check | Threshold |
+|---|---|---|---|
+| E-CI-01 | ci-gate: Pull request into main is gated | PR with a deliberately failing test | merge button blocked; `test` red |
+| E-CI-02 | ci-gate: Pull request into main is gated | `GET /repos/{owner}/{repo}/rulesets/{id}` | `required_status_checks` contains `{context: "test", integration_id: 15368}`; `bypass_actors` empty |
+| E-CI-03 | ci-gate: Skipped test or irreproducible package fails the gate | TAP summary + two `scripts/package.mjs` builds | `# skipped 0`; `sha256sum --check` OK on the second build |
+
 ## 2. Automated browser E2E (optional)
 
 | Eval | Scenario | Check | Threshold |
