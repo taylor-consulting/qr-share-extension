@@ -167,6 +167,10 @@ Traceability: REQ-CI-01/02 in [docs/SPEC.md](docs/SPEC.md), E-CI-01..03 in
 > The job name `test` is the required check's identity. Renaming the job
 > without updating the ruleset blocks every merge.
 
+The rulesets and other repo security settings are versioned in
+[`scripts/admin/`](scripts/admin/). Only a repository admin can push `v*`
+release tags. See [SECURITY.md → Repository settings as code](SECURITY.md#repository-settings-as-code).
+
 ## Packaging
 
 ```bash
@@ -210,6 +214,7 @@ test/                node:test suites + golden fixtures
 features/            Gherkin scenarios (tagged with EARS IDs)
 docs/                SPEC, ARCHITECTURE, THREAT_MODEL, EVALS, RELEASING
 scripts/             package, release-check, icons, vendor derivation, golden fixtures, E2E
+  admin/             repo security settings as code (Set-RepoSecurity.ps1, rulesets)
 ```
 
 ## Roadmap

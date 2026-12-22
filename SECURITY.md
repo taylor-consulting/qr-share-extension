@@ -53,4 +53,33 @@ without an Architecture Decision Record in `docs/ARCHITECTURE.md`:
 9. Risky links (secret-looking parameters, plain http, private hosts) are
    warned about; parameter values are never displayed.
 
+## Repository settings as code
+
+The repository's GitHub security settings are defined in `scripts/admin/`.
+They are not just changed by hand on the settings page:
+
+- `Set-RepoSecurity.ps1` covers private vulnerability reporting, Dependabot,
+  secret scanning and push protection, CodeQL, and the Actions restrictions
+  (read-only token, GitHub-owned actions only).
+- `ruleset-main.json` protects `main`: changes only through a pull request,
+  the CI check `test` required, no force-push or deletion, and no bypass for
+  anyone.
+- `ruleset-tags.json` protects `v*` release tags: only the repository Admin
+  role can create, move or delete them. Pushing a tag is what publishes a
+  release, so the right to publish is separate from ordinary write access
+  (separation of privilege, Saltzer & Schroeder 1975).
+
+Changes go through a reviewed pull request. A repository admin then applies
+them with their own `gh` login:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\admin\Set-RepoSecurity.ps1
+```
+
+The script is safe to re-run, and re-running is also the drift check: it reads
+every ruleset back from GitHub and marks any difference from its JSON file as
+FAILED. It holds no secrets. The settings it applies are visible to anyone, and
+the protection comes from GitHub enforcing them, not from keeping them secret
+(Kerckhoffs's principle).
+
 Threat model: `docs/THREAT_MODEL.md`. Latest security review: `docs/SECURITY_REVIEW.md`.
