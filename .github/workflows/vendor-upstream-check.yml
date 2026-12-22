@@ -1,0 +1,56 @@
+# Weekly watch on the vendored Project Nayuki library (see vendor/README.md).
+# Detect-only: opens ONE tracking issue when upstream moves; never edits code.
+# Hardening: no top-level permissions, job gets read-only contents + issues:write,
+# the only third-party action is pinned by full commit SHA, checkout does not
+# persist credentials, and no untrusted text is interpolated into shell (${{ }}).
+name: Vendored dependency check
+
+on:
+  schedule:
+    - cron: '17 14 * * 1'   # Mondays 14:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: vendor-upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare pin with upstream
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          node scripts/check-vendor-upstream.mjs > "$RUNNER_TEMP/report.md"
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "1" ]; then exit 1; fi
+
+      - name: Open tracking issue (once)
+        if: steps.check.outputs.code == '2' || steps.check.outputs.code == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="Vendored Nayuki QR library: upstream changed, review needed"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq 'length')
+          if [ "$existing" = "0" ]; then
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/report.md"
+          else
+            echo "Tracking issue already open; not creating a duplicate."
+          fi
