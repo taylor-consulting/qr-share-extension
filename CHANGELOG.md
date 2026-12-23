@@ -6,6 +6,9 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-23
+- Version 1.1.1 release
+
 ### Fixed
 - Windows clones with `core.autocrlf=true` checked out the vendored
   qrcodegen files with CRLF, so their pinned SHA-256 tests failed. Added

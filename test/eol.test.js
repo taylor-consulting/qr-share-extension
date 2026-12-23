@@ -10,7 +10,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist']);
-const TEXT = /\.(js|mjs|ts|json|md|css|html|yml|feature|py|ps1)$|^(LICENSE|\.gitignore|\.gitattributes)$/;
+const TEXT = /\.(js|mjs|ts|json|md|css|html|yml|feature|py|ps1)$|^(LICENSE|\.gitignore|\.gitattributes|\.editorconfig)$/;
 
 function* walk(rel) {
   for (const name of readdirSync(new URL(rel || './', root))) {
@@ -28,6 +28,23 @@ test('.gitattributes pins LF and keeps vendor bytes unconverted', () => {
   const lines = readFileSync(new URL('.gitattributes', root), 'utf8').split('\n').map((l) => l.trim());
   assert.ok(lines.includes('* text=auto eol=lf'), 'need: * text=auto eol=lf');
   assert.ok(lines.includes('vendor/** -text'), 'need: vendor/** -text');
+});
+
+test('the editor is told to write LF, so a save cannot reintroduce CRLF', () => {
+  const ec = new URL('.editorconfig', root);
+  assert.ok(existsSync(ec), '.editorconfig missing');
+  const ecLines = readFileSync(ec, 'utf8').split('\n').map((l) => l.trim());
+  assert.ok(ecLines.includes('root = true'), '.editorconfig needs: root = true');
+  assert.ok(ecLines.includes('end_of_line = lf'), '.editorconfig needs: end_of_line = lf');
+  assert.ok(
+    !ecLines.some((l) => /^end_of_line\s*=\s*crlf$/i.test(l)),
+    '.editorconfig must not set end_of_line = crlf',
+  );
+
+  const vs = new URL('.vscode/settings.json', root);
+  assert.ok(existsSync(vs), '.vscode/settings.json missing');
+  const settings = JSON.parse(readFileSync(vs, 'utf8'));
+  assert.equal(settings['files.eol'], '\n', '.vscode/settings.json needs: "files.eol": "\\n"');
 });
 
 test('no checked-out text file contains CR (CRLF line endings)', () => {

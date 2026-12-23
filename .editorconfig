@@ -1,0 +1,34 @@
+# Line endings are part of the bytes we hash, pin and ship (REQ-SEC-04,
+# REQ-REL-03). .gitattributes pins them in the repo; this file pins them in the
+# editor, so a save cannot reintroduce CRLF. VS Code needs the EditorConfig
+# extension to honour end_of_line; without it, .vscode/settings.json covers new
+# files and test/eol.test.js catches anything that slips through.
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+
+[*.{json,yml,feature,md}]
+indent_style = space
+indent_size = 2
+
+[*.{js,mjs,ts,css,html}]
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+[*.ps1]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[vendor/**]
+end_of_line = unset
+insert_final_newline = unset
