@@ -14,7 +14,7 @@ Feature: Refuse URLs that must not become QR codes
       | chrome://settings                     |
       | edge://extensions                     |
       | about:blank                           |
-      | file:///C:/Users/joel/notes.txt       |
+      | file:///C:/Users/example/notes.txt   |
       | javascript:alert(1)                   |
       | data:text/html,<b>hi</b>              |
       | view-source:https://example.com       |

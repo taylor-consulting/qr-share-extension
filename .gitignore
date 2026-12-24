@@ -1,6 +1,12 @@
 dist/
 node_modules/
 web-ext-artifacts/
+
+# Signing credentials (AMO JWT issuer/secret). Never commit these.
+# .env.example is tracked on purpose: names only, no values.
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
 *.log
