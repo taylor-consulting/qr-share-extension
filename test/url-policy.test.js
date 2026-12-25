@@ -15,7 +15,7 @@ test('accepts http and https URLs and returns the normalised href', () => {
 test('rejects every non-http(s) scheme', () => {
   const rejected = [
     'chrome://settings', 'chrome://newtab/', 'edge://extensions', 'about:blank', 'about:debugging',
-    'about:newtab', 'file:///C:/Users/joel/secret.txt', 'javascript:alert(1)', 'JaVaScRiPt:alert(1)',
+    'about:newtab', 'file:///C:/Users/example/secret.txt', 'javascript:alert(1)', 'JaVaScRiPt:alert(1)',
     'data:text/html,<script>alert(1)</script>', 'blob:https://example.com/uuid',
     'view-source:https://example.com', 'chrome-extension://abcdefghijklmnop/popup.html',
     'moz-extension://1234/popup.html', 'ftp://example.com/file', 'mailto:a@example.com',
